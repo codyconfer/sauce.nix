@@ -84,6 +84,7 @@
     fingerprint = true;
     nvidia = false;
     clamav.daemon = true;
+    plymouthScale = 2;
   };
 
   # RustDesk client for connecting to remote desktops such as Odin.

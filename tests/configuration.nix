@@ -98,10 +98,6 @@ assert !(server.config.dconf.settings."org/gnome/desktop/wm/preferences" ? butto
 assert !server.config.gtk.enable;
 assert !(builtins.hasAttr "gtk-3.0/settings.ini" server.config.xdg.configFile);
 assert !(builtins.hasAttr "gtk-4.0/settings.ini" server.config.xdg.configFile);
-assert
-  workstation.config.systemd.user.services.sauce-cosmic-scan-indicator.Install.WantedBy
-  == [ "graphical-session.target" ];
-assert !(builtins.hasAttr "sauce-cosmic-scan-indicator" server.config.systemd.user.services);
 assert builtins.length cosmicPackages == 11;
 assert lib.all (package: lib.elem package workstation.config.home.packages) cosmicPackages;
 assert lib.all (package: !(lib.elem package server.config.home.packages)) cosmicPackages;
@@ -241,7 +237,6 @@ assert !(builtins.hasAttr "sauce-flatpaks" server.config.systemd.user.services);
 assert !(builtins.elem pkgs.vlc server.config.home.packages);
 assert builtins.elem pkgs.ffmpeg server.config.home.packages;
 pkgs.runCommand "sauce-configuration-tests" { } ''
-  ${pkgs.python3}/bin/python3 ${./cosmic-scan-indicator.py} ${../dotfiles/cosmic/scan-indicator.py}
   init=${lib.getExe (import ../packages/photogimp.nix { inherit pkgs; })}
   target="$TMPDIR/GIMP/3.2"
   mkdir -p "$target"

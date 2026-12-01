@@ -116,7 +116,7 @@ in
     };
     plymouthScale = mkOption {
       type = types.ints.positive;
-      default = 2;
+      default = 1;
       description = "Plymouth device scale.";
     };
     nixLd = mkOption {
@@ -301,7 +301,7 @@ in
               enable = desktop && sys.tailscale;
               theme = "dark:nobg";
             };
-            sauce = builtins.removeAttrs cfg [ "system" ];
+            sauce = removeAttrs cfg [ "system" ];
             home = {
               sessionVariables.SAUCE_POWER_KEEP_AWAKE_ON_AC = if sys.keepAwakeOnAC then "1" else "0";
               username = sys.user;

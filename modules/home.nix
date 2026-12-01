@@ -63,7 +63,6 @@ in
     ./flatpak.nix
     ./pi.nix
     ./photogimp.nix
-    ./cosmic-scan-indicator.nix
   ];
 
   config = lib.mkIf cfg.enable (
