@@ -5,6 +5,7 @@
     extraPackages = with pkgs; [
       libargon2
       openssl
+      protobuf
     ];
     tools = lib.mkDefault [
       "dotnet"
