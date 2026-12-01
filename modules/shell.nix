@@ -49,10 +49,12 @@ in
       enable = true;
       historySize = 500;
       historyFileSize = 500;
-      shellAliases = lib.optionalAttrs (has "nvim") {
+      shellAliases = (lib.optionalAttrs (has "nvim") {
         vi = "nvim";
         vim = "nvim";
-      };
+      }) // (lib.optionalAttrs (builtins.elem "zed" cfg.guiApps) {
+        zed = "zeditor";
+      });
       initExtra =
         common
         + nvmInit
@@ -80,10 +82,12 @@ in
         ignoreAllDups = true;
         ignoreSpace = true;
       };
-      shellAliases = lib.optionalAttrs (has "nvim") {
+      shellAliases = (lib.optionalAttrs (has "nvim") {
         vi = "nvim";
         vim = "nvim";
-      };
+      }) // (lib.optionalAttrs (builtins.elem "zed" cfg.guiApps) {
+        zed = "zeditor";
+      });
       initContent =
         common
         + ''
