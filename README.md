@@ -142,12 +142,7 @@ user files and packages, not system services or hardware.
 
 The COSMIC profile enables the desktop and manages three custom shortcuts:
 Super+Enter opens a terminal, Super+Backspace closes the focused window, and
-Super+N minimizes it. A Home Manager user service temporarily turns the standard
-panel and dock backgrounds opaque orange while `sauce-clamav-scan.service` runs,
-then restores their previous colors and opacity (including after a watcher restart).
-It checks every two seconds, handles scan failure/cancellation, and does not track
-manually launched `clamscan` processes. Backgrounds managed through symlinks are
-left untouched. Other desktop preferences remain unmanaged.
+Super+N minimizes it. Other desktop preferences remain unmanaged.
 For non-server roles selecting COSMIC, Home Manager also installs
 StarryDex, Forecast, Clipboard Manager, Music Player (Ebbo), Power Monitor,
 and Eyedropper. Applets are
@@ -192,8 +187,11 @@ does not enable or configure a service. The `workflows.client-vnc` profile adds
 Remmina as a Wayland-capable VNC client. Built-in workstation machines import
 their standard workflows. The server
 role suppresses GUI/emulator/Flatpak selections even if set. NixOS workstations
-also default to the NixOS Plymouth theme; other roles default to no theme. Add
-capability profiles only when needed. Tailscale defaults
+also default to the NixOS Plymouth theme; other roles default to no theme.
+When Plymouth is enabled, `sauce.system.plymouthScale` sets the device scale
+in both the initrd and the installed system. It defaults to `1`; Vanir sets it
+to `2`. Rebuild NixOS and reboot to see the new scale at startup.
+Add capability profiles only when needed. Tailscale defaults
 on for `headless/ssh` and `headless/devbox` profiles; Resilio Sync defaults on for workstations.
 
 The `personal` profile opts Signal's Flatpak into keyring-backed local database

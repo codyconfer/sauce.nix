@@ -78,6 +78,16 @@ let
     assert c.sauce.system.ssh.authorizedKeysFile == "/etc/ssh/sauce-authorized-keys/%u";
     assert lib.elem c.sauce.system.ssh.authorizedKeysFile c.services.openssh.authorizedKeysFiles;
     true;
+  checkPlymouthScale =
+    c: scale:
+    assert c.boot.plymouth.enable;
+    ''
+      for config in \
+        ${c.boot.initrd.systemd.contents."/etc/plymouth/plymouthd.conf".source} \
+        ${c.environment.etc."plymouth/plymouthd.conf".source}; do
+        test "$(grep '^DeviceScale=' "$config")" = 'DeviceScale=${toString scale}'
+      done
+    '';
   assertDevbox =
     c:
     assert c.services.caddy.enable;
@@ -106,6 +116,7 @@ assert
   workstation.security.pam.services.login.rules.auth.fprintd.order
   < workstation.security.pam.services.login.rules.auth.deny.order;
 assert !(serverSsh.services.fprintd.enable);
+assert !serverSsh.boot.plymouth.enable;
 assert workstation.hardware.rtl-sdr.enable;
 assert lib.elem "plugdev" workstation.users.users.tester.extraGroups;
 assert lib.elem workstation.hardware.rtl-sdr.package workstation.services.udev.packages;
@@ -379,6 +390,9 @@ builtins.deepSeq
   ])
   (
     pkgs.runCommand "sauce-nixos-configuration-tests" { } ''
+      ${checkPlymouthScale workstation 2}
+      ${checkPlymouthScale odin 1}
+      ${checkPlymouthScale tyr 1}
       touch "$out"
     ''
   )
