@@ -170,7 +170,7 @@ in
           lib.optionalAttrs (builtins.elem "alacritty" cfg.guiApps) (directories [ "alacritty" ])
           // lib.optionalAttrs (builtins.elem "mpv" cfg.media || sway) (directories [ "mpv" ]);
       })
-      (lib.mkIf (desktop && builtins.elem "zed" cfg.guiApps) {
+      (lib.mkIf (builtins.elem "zed" cfg.guiApps) {
         home.packages = [
           pkgs.zed-editor
           pkgs.nil
