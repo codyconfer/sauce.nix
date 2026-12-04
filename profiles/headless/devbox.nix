@@ -8,6 +8,8 @@
       openssl
     ];
     tools = lib.mkDefault [
+      "deadnix"
+      "direnv"
       "dotnet"
       "go"
       "k3s"
@@ -15,9 +17,13 @@
       "nvim"
       "nvm"
       "poetry"
+      "pre-commit"
       "pyenv"
       "pnpm"
       "rustup"
+      "shellcheck"
+      "shfmt"
+      "statix"
     ];
   };
 }

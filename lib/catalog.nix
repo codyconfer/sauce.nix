@@ -9,7 +9,12 @@
     adb = [ "android-tools" ];
     claude-code = [ "claude-code" ];
     dotnet = [ "dotnet-sdk" ];
+    direnv = [ "direnv" ];
+    deadnix = [ "deadnix" ];
     go = [ "go" ];
+    shellcheck = [ "shellcheck" ];
+    shfmt = [ "shfmt" ];
+    statix = [ "statix" ];
     k9s = [ "k9s" ];
     kubectl = [ "kubectl" ];
     loglit = null;
@@ -18,6 +23,7 @@
     opencode = [ "opencode" ];
     pi = [ "pi-coding-agent" ];
     poetry = [ "poetry" ];
+    pre-commit = [ "pre-commit" ];
     pyenv = [ "pyenv" ];
     pnpm = [ "pnpm" ];
     rustup = [ "rustup" ];

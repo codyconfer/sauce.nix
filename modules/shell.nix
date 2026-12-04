@@ -40,6 +40,12 @@ in
 {
   config = lib.mkIf cfg.enable {
     home.packages = [ rebuild ];
+    programs.direnv = lib.mkIf (has "direnv") {
+      enable = true;
+      enableBashIntegration = true;
+      enableZshIntegration = true;
+      nix-direnv.enable = true;
+    };
     xdg.configFile = {
       "sauce/functions.sh".source = ../dotfiles/shell/functions.sh;
       "sauce/styles.sh".source = ../dotfiles/shell/styles.sh;
@@ -49,12 +55,14 @@ in
       enable = true;
       historySize = 15000;
       historyFileSize = 15000;
-      shellAliases = (lib.optionalAttrs (has "nvim") {
-        vi = "nvim";
-        vim = "nvim";
-      }) // (lib.optionalAttrs (builtins.elem "zed" cfg.guiApps) {
-        zed = "zeditor";
-      });
+      shellAliases =
+        (lib.optionalAttrs (has "nvim") {
+          vi = "nvim";
+          vim = "nvim";
+        })
+        // (lib.optionalAttrs (builtins.elem "zed" cfg.guiApps) {
+          zed = "zeditor";
+        });
       initExtra =
         common
         + nvmInit
@@ -82,12 +90,14 @@ in
         ignoreAllDups = true;
         ignoreSpace = true;
       };
-      shellAliases = (lib.optionalAttrs (has "nvim") {
-        vi = "nvim";
-        vim = "nvim";
-      }) // (lib.optionalAttrs (builtins.elem "zed" cfg.guiApps) {
-        zed = "zeditor";
-      });
+      shellAliases =
+        (lib.optionalAttrs (has "nvim") {
+          vi = "nvim";
+          vim = "nvim";
+        })
+        // (lib.optionalAttrs (builtins.elem "zed" cfg.guiApps) {
+          zed = "zeditor";
+        });
       initContent =
         common
         + ''

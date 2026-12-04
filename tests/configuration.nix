@@ -188,6 +188,16 @@ assert lib.all (package: !(lib.elem package server.config.home.packages)) [
 ];
 assert lib.elem pkgs.nil workstation.config.home.packages;
 assert lib.elem pkgs.nixd workstation.config.home.packages;
+assert lib.elem pkgs.direnv workstation.config.home.packages;
+assert lib.elem pkgs.deadnix workstation.config.home.packages;
+assert lib.elem pkgs.statix workstation.config.home.packages;
+assert lib.elem pkgs.shellcheck workstation.config.home.packages;
+assert lib.elem pkgs.shfmt workstation.config.home.packages;
+assert lib.elem pkgs.pre-commit workstation.config.home.packages;
+assert workstation.config.programs.direnv.enable;
+assert workstation.config.programs.direnv.enableBashIntegration;
+assert workstation.config.programs.direnv.enableZshIntegration;
+assert workstation.config.programs.direnv.nix-direnv.enable;
 assert
   (builtins.fromJSON (
     builtins.unsafeDiscardStringContext workstation.config.xdg.configFile."zed/settings.json".text
