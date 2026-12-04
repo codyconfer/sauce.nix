@@ -1,0 +1,11 @@
+name: verify-pr
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  nix:
+    uses: ./.github/workflows/nix-checks.yml

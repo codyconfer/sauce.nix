@@ -1,0 +1,15 @@
+name: verify-version
+
+on:
+  push:
+    tags:
+      - "v*"
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  nix:
+    uses: ./.github/workflows/nix-checks.yml

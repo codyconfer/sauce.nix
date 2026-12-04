@@ -1,0 +1,87 @@
+name: cd
+
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: version-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create the next version tag and GitHub release
+        # actions/github-script v7
+        uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const sha = context.payload.workflow_run.head_sha;
+            const refs = await github.paginate(
+              github.rest.git.listMatchingRefs,
+              {
+                owner,
+                repo,
+                ref: "tags/v",
+              }
+            );
+            const versions = refs
+              .map(({ ref }) => ref.replace(/^refs\/tags\//, ""))
+              .map((tag) => {
+                const match = /^v(\d+)\.(\d+)\.(\d+)$/.exec(tag);
+                return match
+                  ? {
+                      tag,
+                      major: Number(match[1]),
+                      minor: Number(match[2]),
+                      patch: Number(match[3]),
+                    }
+                  : null;
+              })
+              .filter(Boolean)
+              .sort((a, b) =>
+                b.major - a.major || b.minor - a.minor || b.patch - a.patch
+              );
+
+            const prior = versions[0];
+            if (prior) {
+              const existing = await github.rest.git.getRef({
+                owner,
+                repo,
+                ref: `tags/${prior.tag}`,
+              });
+              if (existing.data.object.sha === sha) {
+                core.info(
+                  `${prior.tag} already points to ${sha}; ` +
+                    "skipping duplicate release."
+                );
+                return;
+              }
+            }
+
+            const version = prior
+              ? `v${prior.major}.${prior.minor}.${prior.patch + 1}`
+              : "v0.1.0";
+            await github.rest.git.createRef({
+              owner,
+              repo,
+              ref: `refs/tags/${version}`,
+              sha,
+            });
+            await github.rest.repos.createRelease({
+              owner,
+              repo,
+              tag_name: version,
+              target_commitish: sha,
+              name: version,
+              generate_release_notes: true,
+            });
+            core.info(`Created ${version} for ${sha}.`);
