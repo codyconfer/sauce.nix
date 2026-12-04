@@ -11,8 +11,8 @@ let
   nvmSource = pkgs.fetchFromGitHub {
     owner = "nvm-sh";
     repo = "nvm";
-    rev = "v0.40.3";
-    hash = "sha256-s36EQojnNKm4x410nllC3nbnzzwcLZCKSP3DkJPpjjo=";
+    rev = "v0.41.0";
+    hash = "sha256-0yZneYYb5VXTr2Cm9zFK2H2/zjYs9t0CdLeltDY26gI=";
   };
   nvmInit = lib.optionalString (has "nvm") ''
     export NVM_DIR="$HOME/.nvm"
@@ -47,8 +47,8 @@ in
     };
     programs.bash = {
       enable = true;
-      historySize = 500;
-      historyFileSize = 500;
+      historySize = 15000;
+      historyFileSize = 15000;
       shellAliases = (lib.optionalAttrs (has "nvim") {
         vi = "nvim";
         vim = "nvim";
@@ -76,8 +76,8 @@ in
       autosuggestion.enable = true;
       syntaxHighlighting.enable = true;
       history = {
-        size = 5000;
-        save = 5000;
+        size = 15000;
+        save = 15000;
         share = true;
         ignoreAllDups = true;
         ignoreSpace = true;

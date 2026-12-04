@@ -23,6 +23,16 @@
   # Disk layout, bootloader, and installation state belong in /etc/nixos.
   networking.hostName = lib.mkForce "odin";
   sauce.enable = true;
+  # Route Strata inference through the existing Tailscale-only Caddy listener.
+  # The upstream share listener stays unexposed by firewalld (no 8792 rule).
+  services.caddy.virtualHosts.":80".extraConfig = lib.mkForce ''
+    handle_path /strata/* {
+      reverse_proxy 127.0.0.1:8792
+    }
+    handle {
+      reverse_proxy 127.0.0.1:8080
+    }
+  '';
   sauce.machineRole = "workstation";
   networking.firewall.enable = true;
   # Vanir's Wi-Fi interface is machine-specific; expose the UI only on Tailscale.
@@ -59,6 +69,7 @@
 
   boot.kernelModules = [ "kvm-intel" ];
   hardware.bluetooth.enable = true;
+  services.hardware.openrgb.enable = true;
   services.xserver.videoDrivers = [ "modesetting" ];
   hardware.graphics.extraPackages = with pkgs; [
     intel-media-driver

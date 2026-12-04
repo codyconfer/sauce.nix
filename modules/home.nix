@@ -172,6 +172,7 @@ in
         gtk.enable = desktop;
         gtk.colorScheme = lib.mkIf desktop "dark";
         gtk.theme.name = lib.mkIf desktop "Adwaita-dark";
+        gtk.gtk4.theme = lib.mkIf desktop config.gtk.theme;
         gtk.gtk3.extraConfig = lib.mkIf desktop {
           gtk-application-prefer-dark-theme = 1;
           gtk-decoration-layout = lib.mkIf (builtins.elem "cosmic" cfg.desktopEnvironments) ":minimize,maximize,close";

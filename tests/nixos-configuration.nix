@@ -278,6 +278,8 @@ assert odin.sauce.desktopEnvironments == workstation.sauce.desktopEnvironments;
 assert odin.services.displayManager.defaultSession == "sway";
 assert odin.sauce.sway.terminal == "alacritty";
 assert odin.sauce.system.nvidia;
+assert odin.sauce.system.plymouthScale == 1;
+assert odin.boot.plymouth.extraConfig == "DeviceScale=1";
 assert odin.sauce.system.keepAwakeOnAC;
 assert odin.home-manager.users.tester.home.sessionVariables.SAUCE_POWER_KEEP_AWAKE_ON_AC == "1";
 assert odin.home-manager.users.tester.services.tailscale-systray.enable;
@@ -296,8 +298,16 @@ assert odin.services.openssh.enable;
 assert odin.services.caddy.enable;
 assert !odin.services.caddy.openFirewall;
 assert odin.services.caddy.virtualHosts.":80".listenAddresses == [ "{$TAILSCALE_IP}" ];
+assert lib.hasInfix "handle_path /strata/*" odin.services.caddy.virtualHosts.":80".extraConfig;
+assert lib.hasInfix "reverse_proxy 127.0.0.1:8792"
+  odin.services.caddy.virtualHosts.":80".extraConfig;
 assert lib.hasInfix "reverse_proxy 127.0.0.1:8080"
   odin.services.caddy.virtualHosts.":80".extraConfig;
+assert
+  !(lib.elem {
+    port = 8792;
+    protocol = "tcp";
+  } odin.services.firewalld.zones.tailscale.ports);
 assert odin.sauce.system.devbox.lmstudio.enable;
 assert odin.services.caddy.virtualHosts."http://:1234".listenAddresses == [ "{$TAILSCALE_IP}" ];
 assert lib.hasInfix "reverse_proxy 127.0.0.1:1234"

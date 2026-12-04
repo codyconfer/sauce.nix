@@ -12,12 +12,14 @@ let
   serverFiles = builtins.attrNames server.config.xdg.configFile;
   cosmicPackages = [
     pkgs.forecast
-    (import ../packages/cosmic { inherit pkgs; }).clipboard-manager
-    (import ../packages/cosmic { inherit pkgs; }).cosmic-ext-applet-world-clock
-    (import ../packages/cosmic { inherit pkgs; }).cosmic-ext-applet-trash
+    (import ../packages/cosmic { inherit pkgs; }).cosmic-ext-applet-workspace-icons
     (import ../packages/cosmic { inherit pkgs; }).cosmic-ext-applet-eyedropper
     (import ../packages/cosmic { inherit pkgs; }).cosmic-ext-applet-privacy-indicator
     (import ../packages/cosmic { inherit pkgs; }).kdeconnect
+    (import ../packages/cosmic { inherit pkgs; }).caffeine-applet
+    (import ../packages/cosmic { inherit pkgs; }).clipboard-manager
+    (import ../packages/cosmic { inherit pkgs; }).cosmic-ext-applet-world-clock
+    (import ../packages/cosmic { inherit pkgs; }).cosmic-ext-applet-trash
     (import ../packages/cosmic { inherit pkgs; }).cosmic-ext-applet-status-hub
     (import ../packages/cosmic { inherit pkgs; }).cosmic-ext-applet-weather
   ];
