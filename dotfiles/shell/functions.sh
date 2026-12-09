@@ -185,6 +185,9 @@ update() {
     return 1
     ;;
   esac
+  if command -v pi >/dev/null 2>&1; then
+    pi update --extensions || return
+  fi
   git -C "$repo" pull --ff-only &&
     sudo nix flake update --flake "$flake" &&
     sudo nixos-rebuild switch --flake "$flake#${SAUCE_NIX_HOST:-$(hostname)}" "$@"
