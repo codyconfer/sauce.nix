@@ -98,8 +98,8 @@ in
     postInstall = ''
       install -Dm644 resources/app.desktop "$out/share/applications/com.github.codevardhan.caffeine-applet.desktop"
       install -Dm644 resources/app.metainfo.xml "$out/share/metainfo/com.github.codevardhan.caffeine-applet.metainfo.xml"
-      install -Dm644 resources/icons/hicolor/scalable/apps/coffee-empty.svg "$out/share/icons/hicolor/scalable/apps/com.github.codevardhan.caffeine-applet-coffee-empty.svg"
-      install -Dm644 resources/icons/hicolor/scalable/apps/coffee-full.svg "$out/share/icons/hicolor/scalable/apps/com.github.codevardhan.caffeine-applet-coffee-full.svg"
+      install -Dm644 resources/icons/hicolor/scalable/apps/coffee-empty.svg "$out/share/icons/hicolor/scalable/apps/com.github.codevardhan.caffeine-applet.Off.svg"
+      install -Dm644 resources/icons/hicolor/scalable/apps/coffee-full.svg "$out/share/icons/hicolor/scalable/apps/com.github.codevardhan.caffeine-applet.On.svg"
       install -Dm644 resources/icons/hicolor/scalable/apps/coffee-symbolic.svg "$out/share/icons/hicolor/scalable/apps/com.github.codevardhan.caffeine-applet-coffee-symbolic.svg"
       install -Dm644 resources/icons/hicolor/scalable/apps/coffee-symbolic.svg "$out/share/icons/hicolor/scalable/apps/com.github.codevardhan.caffeine-applet.svg"
     '';
