@@ -308,6 +308,22 @@ assert
     port = 8792;
     protocol = "tcp";
   } odin.services.firewalld.zones.tailscale.ports);
+assert lib.hasInfix
+  "@strataApi path /health /v1/models /v1/chat/completions /v1/messages /v1/responses"
+  odin.services.caddy.virtualHosts.":80".extraConfig;
+assert odin.virtualisation.docker.enable;
+assert odin.virtualisation.oci-containers.backend == "docker";
+assert odin.hardware.nvidia-container-toolkit.enable;
+assert odin.virtualisation.oci-containers.containers.strata.ports == [ "127.0.0.1:8792:8080" ];
+assert odin.virtualisation.oci-containers.containers.strata.devices == [ "nvidia.com/gpu=all" ];
+assert
+  odin.virtualisation.oci-containers.containers.strata.environment.API_KEY_FILE
+  == "/run/strata-api-key";
+assert
+  odin.systemd.services.docker-strata.unitConfig.ConditionFileNotEmpty
+  == "/var/lib/sauce/secrets/strata-api-key";
+assert !(workstation.virtualisation.oci-containers.containers ? strata);
+assert !(tyr.virtualisation.oci-containers.containers ? strata);
 assert odin.sauce.system.devbox.lmstudio.enable;
 assert odin.services.caddy.virtualHosts."http://:1234".listenAddresses == [ "{$TAILSCALE_IP}" ];
 assert lib.hasInfix "reverse_proxy 127.0.0.1:1234"

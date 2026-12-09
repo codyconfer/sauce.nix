@@ -4,6 +4,9 @@
   pkgs,
   ...
 }:
+let
+  strataKeyFile = "/var/lib/sauce/secrets/strata-api-key";
+in
 {
   imports = [
     ../profiles/desktops/sway.nix
@@ -24,15 +27,49 @@
   networking.hostName = lib.mkForce "odin";
   sauce.enable = true;
   # Route Strata inference through the existing Tailscale-only Caddy listener.
-  # The upstream share listener stays unexposed by firewalld (no 8792 rule).
+  # Docker publishes the inference listener on loopback only.
   services.caddy.virtualHosts.":80".extraConfig = lib.mkForce ''
     handle_path /strata/* {
-      reverse_proxy 127.0.0.1:8792
+      @strataApi path /health /v1/models /v1/chat/completions /v1/messages /v1/responses
+      handle @strataApi {
+        reverse_proxy 127.0.0.1:8792
+      }
+      handle {
+        respond 404
+      }
     }
     handle {
       reverse_proxy 127.0.0.1:8080
     }
   '';
+  hardware.nvidia-container-toolkit.enable = true;
+  virtualisation.oci-containers = {
+    backend = "docker";
+    containers.strata = {
+      image = "ghcr.io/niko1221/strata:0.2.29-cuda13@sha256:a6a07436053436eda13ee8b6905b149ba6e466eb68a8a3180ee4f3238198cb8e";
+      ports = [ "127.0.0.1:8792:8080" ];
+      devices = [ "nvidia.com/gpu=all" ];
+      volumes = [ "strata-data:/data" ];
+      environment = {
+        FAMILY = lib.mkDefault "qwen";
+        MODEL = lib.mkDefault "IQ3_XXS";
+        API_KEY_FILE = "/run/strata-api-key";
+      };
+      extraOptions = [
+        "--ulimit=memlock=-1:-1"
+        "--shm-size=2g"
+        "--stop-timeout=120"
+        "--mount=type=bind,source=${strataKeyFile},target=/run/strata-api-key,readonly"
+      ];
+    };
+  };
+  systemd.services.docker-strata = {
+    requires = [ "nvidia-container-toolkit-cdi-generator.service" ];
+    after = [ "nvidia-container-toolkit-cdi-generator.service" ];
+    unitConfig.ConditionFileNotEmpty = strataKeyFile;
+    serviceConfig.TimeoutStopSec = lib.mkForce 150;
+  };
+
   sauce.machineRole = "workstation";
   networking.firewall.enable = true;
   # Vanir's Wi-Fi interface is machine-specific; expose the UI only on Tailscale.

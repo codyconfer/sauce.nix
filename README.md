@@ -168,6 +168,14 @@ Devbox machines with `"lmstudio"` in `sauce.guiApps` also expose `http://<tailsc
 
 Set `sauce.system.devbox.lmstudio.enable = false;` to disable the proxy, or `true` to opt in on another devbox machine. Pi uses the local loopback URL by default. Remote clients can use `http://<tailscale-ip>:1234/v1` for the OpenAI-compatible API. Rebuild the NixOS configuration to apply the changes.
 
+### Strata inference on Odin
+
+Odin runs the pinned Strata CUDA 13 container with NVIDIA CDI. Verify `nvidia-smi` reports an RTX GPU and driver 580 or newer. Disable Strata desktop LAN sharing if it already occupies port `8792`. Docker publishes the backend only on `127.0.0.1:8792`; Caddy exposes only the health and inference endpoints through the existing Tailscale listener. Restrict access to Odin’s port 80 with Tailscale ACLs. Inference requests also require the Strata API key.
+
+Before switching, provision a random API key through your secret manager as a single line in `/var/lib/sauce/secrets/strata-api-key` (owned by `root`, mode `0600`; `openssl rand -hex 24` generates a suitable key). The service skips startup if the file is missing or empty. The key is mounted read-only, not stored in the Nix store. After replacing the file, restart `docker-strata.service` so the container reads the new key.
+
+On first start, Strata downloads and prepares the Qwen `IQ3_XXS` model in the persistent Docker volume `strata-data`. Watch progress with `sudo journalctl -fu docker-strata.service`. From an authorized tailnet peer, use `http://odin/strata/v1` as the OpenAI-compatible base URL (or replace `odin` with its Tailscale IP), and send `Authorization: Bearer <key>` to `/strata/v1/models` to verify access. `/strata/health` does not require a key. Code-server remains at `/`.
+
 ### Provision SSH and devbox access before switching
 
 Enroll Tailscale and restrict SSH and HTTP with tailnet ACLs. Through the console or an existing administrative session, provision your SSH **public** key:
