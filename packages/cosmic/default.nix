@@ -101,7 +101,7 @@ in
       install -Dm644 resources/icons/hicolor/scalable/apps/coffee-empty.svg "$out/share/icons/hicolor/scalable/apps/com.github.codevardhan.caffeine-applet-coffee-empty.svg"
       install -Dm644 resources/icons/hicolor/scalable/apps/coffee-full.svg "$out/share/icons/hicolor/scalable/apps/com.github.codevardhan.caffeine-applet-coffee-full.svg"
       install -Dm644 resources/icons/hicolor/scalable/apps/coffee-symbolic.svg "$out/share/icons/hicolor/scalable/apps/com.github.codevardhan.caffeine-applet-coffee-symbolic.svg"
-      install -Dm644 resources/icons/hicolor/scalable/apps/icon.svg "$out/share/icons/hicolor/scalable/apps/com.github.codevardhan.caffeine-applet.svg"
+      install -Dm644 resources/icons/hicolor/scalable/apps/coffee-symbolic.svg "$out/share/icons/hicolor/scalable/apps/com.github.codevardhan.caffeine-applet.svg"
     '';
   };
   kdeconnect = mkApp "kdeconnect" {
