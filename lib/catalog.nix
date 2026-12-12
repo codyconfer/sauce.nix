@@ -67,6 +67,7 @@
     qtractor = [ "qtractor" ];
     helio = [ "helio-workstation" ];
     gimp = [ "gimp" ];
+    digikam = [ "digikam" ];
     kdenlive = [
       "kdePackages"
       "kdenlive"
