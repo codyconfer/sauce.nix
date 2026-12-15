@@ -19,8 +19,8 @@ PPD_OLD_PATH=/net/hadess/PowerProfiles
 CUR=""
 IDLE_PID=""
 declare -a IDLE_ARGS=()
-IDLE_SCREEN_OFF='swaymsg "output * power off"'
-IDLE_SCREEN_ON='swaymsg "output * power on"'
+IDLE_SCREEN_OFF="wlopm --off '*'"
+IDLE_SCREEN_ON="wlopm --on '*'"
 
 die() {
     echo "❌ Error: sauce-power: $1" >&2
@@ -120,9 +120,11 @@ build_idle_args() {
                 timeout 600 "brightnessctl -s set ${dim}%" resume 'brightnessctl -r'
             )
             if [ "${SAUCE_POWER_KEEP_AWAKE_ON_AC:-0}" = 1 ]; then
-                # Keep the display output active so the remote stream retains a
-                # connected display; turn the physical monitor off separately.
-                :
+                # Keep the output connected for remote streaming, but power off
+                # the physical display independently.
+                IDLE_ARGS+=(
+                    timeout 900 "$IDLE_SCREEN_OFF" resume "$IDLE_SCREEN_ON"
+                )
             else
                 IDLE_ARGS+=(
                     timeout 900 "$IDLE_SCREEN_OFF" resume "$IDLE_SCREEN_ON"
@@ -199,10 +201,6 @@ cleanup() {
 cmd_daemon() {
     command -v swayidle >/dev/null 2>&1 || die "swayidle is not installed."
     [ -n "${WAYLAND_DISPLAY:-}" ] || die "no WAYLAND_DISPLAY — sauce-power daemon must run inside a Wayland session."
-    if [ -z "${SWAYSOCK:-}" ]; then
-        echo "⚠️  sauce-power: no supported compositor session — idle dim, lock and suspend still work, but the screen will not be powered off." >&2
-    fi
-
     pkill -x -u "$(id -u)" swayidle 2>/dev/null
 
     trap cleanup EXIT INT TERM

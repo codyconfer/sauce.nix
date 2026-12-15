@@ -139,6 +139,9 @@ in
           ++ lib.optionals (desktop && builtins.elem "qemu" cfg.emulators) [ pkgs.virt-manager ]
           ++ lib.optionals (desktop && builtins.elem "cosmic" cfg.desktopEnvironments) [
             pkgs.forecast
+            pkgs.wlopm
+            pkgs.swayidle
+            pkgs.brightnessctl
             (import ../packages/cosmic { inherit pkgs; }).cosmic-ext-applet-workspace-icons
             (import ../packages/cosmic { inherit pkgs; }).cosmic-ext-applet-eyedropper
             (import ../packages/cosmic { inherit pkgs; }).cosmic-ext-applet-privacy-indicator

@@ -200,6 +200,7 @@ in
             wl-clipboard
             wl-clip-persist
             brightnessctl
+            wlopm
             mpv
             swayimg
             waylogout
@@ -257,6 +258,14 @@ in
       (lib.mkIf (builtins.elem "cosmic" cfg.desktopEnvironments) {
         xdg.configFile."cosmic/com.system76.CosmicSettings.Shortcuts/v1/custom".source =
           source + /cosmic/com.system76.CosmicSettings.Shortcuts/v1/custom;
+        xdg.configFile."autostart/sauce-power.desktop".text = ''
+          [Desktop Entry]
+          Type=Application
+          Name=Sauce power management
+          Exec=${power}/bin/sauce-power daemon
+          OnlyShowIn=Cosmic;
+          X-GNOME-Autostart-enabled=true
+        '';
       })
       (lib.mkIf sway {
         xdg.configFile = directories [ "way-displays" ] // {
