@@ -102,7 +102,7 @@ In Bash and Zsh, `update` first runs `pi update --extensions` when Pi is install
 
 Selection lists (`tools`, `guiApps`, `media`, `flatpaks`, `emulators`) use keys from `lib/catalog.nix`. Use `extraPackages` and `packageOverrides` to add or replace packages.
 
-The `sauce.nixosModules.profiles.workflows.default` profile supplies Firefox, Sway, Alacritty, Obsidian, Typora, LibreOffice, Slack, Easy Effects, Zen, and common media players/FFmpeg. The `sauce.nixosModules.profiles.workflows.dev` profile supplies SourceGit, VS Code, Zed, Docker, Podman Desktop, Ghidra, JetBrains Toolbox, and LM Studio. The `sauce.nixosModules.profiles.workflows.radio` profile supplies GNU Radio, SDR++, Gqrx, qdmr, and Chirp. The `sauce.nixosModules.profiles.workflows.video` profile supplies OBS Studio, Kdenlive, and Shotcut, plus DaVinci Resolve on x86_64 Linux. The `sauce.nixosModules.profiles.workflows.music` profile supplies Sonic Pi, REAPER, Neural Amp Modeler (`nam`), Guitarix, Ardour, LMMS, Zrythm, Qtractor, Helio, and BYOD on x86_64 Linux. The `sauce.nixosModules.profiles.workflows.photo` profile supplies GIMP with PhotoGIMP and Affinity on x86_64 Linux.
+The `sauce.nixosModules.profiles.workflows.default` profile supplies Firefox, Sway, Alacritty, Obsidian, Typora, LibreOffice, Slack, Easy Effects, Zen, and common media players/FFmpeg. The `sauce.nixosModules.profiles.workflows.dev` profile supplies SourceGit, VS Code, Zed, Docker, Podman Desktop, Ghidra, JetBrains Toolbox, and LM Studio. The `sauce.nixosModules.profiles.workflows.radio` profile supplies SDR++, Gqrx, qdmr, and Chirp. The `sauce.nixosModules.profiles.workflows.video` profile supplies OBS Studio, Kdenlive, and Shotcut, plus DaVinci Resolve on x86_64 Linux. The `sauce.nixosModules.profiles.workflows.music` profile supplies Sonic Pi, REAPER, Neural Amp Modeler (`nam`), Guitarix, Ardour, LMMS, Zrythm, Qtractor, Helio, and BYOD on x86_64 Linux. The `sauce.nixosModules.profiles.workflows.photo` profile supplies GIMP with PhotoGIMP and Affinity on x86_64 Linux.
 
 The `workflows.remote-vnc` profile adds WayVNC for serving VNC from wlroots-based Wayland compositors such as Sway; it does not enable or configure a service. The `workflows.client-vnc` profile adds Remmina as a Wayland-capable VNC client. Built-in workstation machines import their standard workflows. The server role suppresses GUI, emulator, and Flatpak selections, even if they are set.
 
@@ -132,7 +132,7 @@ Rebuild NixOS and reboot to load the modules and restart the audio session. Stan
 
 ### Radio workflow and RTL-SDR
 
-The radio workflow installs GNU Radio (`gnuradio`), SDR++ (`sdrpp`), Gqrx (`gqrx`), and qdmr (`qdmr`). Chirp comes as a Flatpak. NixOS workstations also enable `hardware.rtl-sdr`, which installs the RTL-SDR library and tools, adds USB udev rules, and blacklists conflicting DVB TV kernel modules. The managed user joins `plugdev` for unprivileged device access.
+The radio workflow installs SDR++ (`sdrpp`), Gqrx (`gqrx`), and qdmr (`qdmr`). Chirp comes as a Flatpak. NixOS workstations also enable `hardware.rtl-sdr`, which installs the RTL-SDR library and tools, adds USB udev rules, and blacklists conflicting DVB TV kernel modules. The managed user joins `plugdev` for unprivileged device access.
 
 After rebuilding NixOS and rebooting, reconnect the dongle and run `rtl_test` (Ctrl+C to stop). Then choose an RTL-SDR source in SDR++ or Gqrx. Do not run receivers as root; only one program can access the dongle at a time.
 

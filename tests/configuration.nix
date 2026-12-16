@@ -170,7 +170,6 @@ assert lib.all (app: lib.elem app workstation.config.sauce.guiApps) [
 ];
 assert lib.elem pkgs.podman-desktop workstation.config.home.packages;
 assert lib.all (app: lib.elem app workstation.config.sauce.guiApps) [
-  "gnuradio"
   "sdrpp"
   "gqrx"
   "qdmr"

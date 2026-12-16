@@ -2,7 +2,6 @@
 {
   sauce = {
     guiApps = lib.mkDefault [
-      "gnuradio"
       "sdrpp"
       "gqrx"
       "qdmr"

@@ -39,7 +39,6 @@
     sway = [ "sway" ];
     alacritty = [ "alacritty" ];
     foot = [ "foot" ];
-    gnuradio = [ "gnuradio" ];
     sdrpp = [ "sdrpp" ];
     gqrx = [ "gqrx" ];
     qdmr = [ "qdmr" ];
