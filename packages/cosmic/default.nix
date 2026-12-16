@@ -36,7 +36,11 @@ let
 in
 {
   cosmic-ext-applet-status-hub = mkApp "cosmic-ext-applet-status-hub" {
-    buildInputs = [ pkgs.openssl pkgs.fontconfig pkgs.dbus ];
+    buildInputs = [
+      pkgs.openssl
+      pkgs.fontconfig
+      pkgs.dbus
+    ];
     doCheck = false;
     postInstall = ''
       install -Dm644 resources/io.github.marcelogomes90.cosmic-ext-applet-status-hub.desktop "$out/share/applications/io.github.marcelogomes90.cosmic-ext-applet-status-hub.desktop"
@@ -45,7 +49,12 @@ in
     '';
   };
   cosmic-ext-applet-weather = mkApp "cosmic-ext-applet-weather" {
-    buildInputs = [ pkgs.openssl pkgs.fontconfig pkgs.dbus pkgs.aws-lc ];
+    buildInputs = [
+      pkgs.openssl
+      pkgs.fontconfig
+      pkgs.dbus
+      pkgs.aws-lc
+    ];
     env.AWS_LC_SYS_USE_SYSTEM = "0";
     postInstall = ''
       install -Dm644 data/io.github.cosmic_utils.weather-applet.desktop "$out/share/applications/io.github.cosmic_utils.weather-applet.desktop"
