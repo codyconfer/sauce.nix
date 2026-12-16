@@ -222,7 +222,10 @@ in
         services.desktopManager.gnome.enable = gnome;
         services.displayManager.ly = {
           enable = desktop && sys.displayManager;
-          settings.waylandsessions = toString lyWaylandSessions;
+          settings = {
+            tty = 1;
+            waylandsessions = toString lyWaylandSessions;
+          };
         };
         services.displayManager.sddm.enable = lib.mkForce false;
         services.displayManager.gdm.enable = lib.mkForce false;
