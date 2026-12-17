@@ -120,6 +120,7 @@ stdenv.mkDerivation (finalAttrs: {
           xdg-utils
         ]
       } \
+      --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath [ libglvnd ]} \
       --add-flags "--disable-setuid-sandbox --ozone-platform=x11"
   '';
 
