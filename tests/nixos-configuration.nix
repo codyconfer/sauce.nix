@@ -250,6 +250,7 @@ assert lib.all (name: lib.elem name workstation.sauce.flatpaks) [
   "easyeffects"
 ];
 assert workstation.programs.steam.enable;
+assert odin.programs.steam.enable;
 assert odin.networking.hostName == "odin";
 assert odin.sauce.machineRole == "workstation";
 assert
@@ -375,6 +376,10 @@ assert tyr.sauce.system.tailscale;
 assert !tyr.services.openssh.enable;
 assert !tyr.services.caddy.enable;
 assert !tyr.services.code-server.enable;
+assert !tyr.programs.steam.enable;
+assert !(lib.elem "wine" tyr.sauce.emulators);
+assert !(lib.elem "lutris" tyr.sauce.flatpaks);
+assert !(lib.elem "retroarch" tyr.sauce.flatpaks);
 assert lib.all (name: lib.elem name tyr.sauce.tools) [
   "aws"
   "azure-cli"

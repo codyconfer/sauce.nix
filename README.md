@@ -82,7 +82,7 @@ The `headless/ssh` and `headless/devbox` profiles are separate. The first enable
 
 Use `sauce.nixosModules.tyr` for Tyr. `machines/tyr.nix` starts from Vanir's selections: Sway and COSMIC, Alacritty, the `codyconfer` user, Denver timezone, Intel KVM and graphics, and the proprietary NVIDIA driver, including Sway's `--unsupported-gpu` opt-in. It sets the hostname to `tyr` and adds `profiles/work.nix`, exported as `sauce.nixosModules.profiles.work`.
 
-Tyr does not enable the `headless/ssh` or `resilio` profiles, but Tailscale remains enabled. It imports the standalone [Grafana Labs flake](flakes/grafana-labs/README.md) for Fleet Orbit, Fleet Desktop, and Kolide-backed Okta Device Trust. Provision both enrollment files listed there before switching. The separate Okta Verify app is not included.
+Tyr does not enable the `headless/ssh`, `resilio`, or `workflows/gaming` profiles, but Tailscale remains enabled. It imports the standalone [Grafana Labs flake](flakes/grafana-labs/README.md) for Fleet Orbit, Fleet Desktop, and Kolide-backed Okta Device Trust. Provision both enrollment files listed there before switching. The separate Okta Verify app is not included.
 
 Adjust the hardware selections locally if Tyr differs from this baseline. As with Vanir, keep storage, bootloader, account authentication, and installed state versions local.
 
