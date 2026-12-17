@@ -9,7 +9,6 @@
     ../profiles/workflows/video.nix
     ../profiles/workflows/music.nix
     ../profiles/workflows/photo.nix
-    ../profiles/workflows/gaming.nix
     ../profiles/work.nix
   ];
 
