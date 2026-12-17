@@ -238,7 +238,6 @@ assert lib.all (name: lib.elem name workstation.sauce.guiApps) [
   "shotcut"
   "davinci-resolve"
   "gimp"
-  "affinity"
   "bitwarden"
   "firefox"
   "alacritty"

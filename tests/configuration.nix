@@ -27,10 +27,6 @@ assert lib.all (package: !(lib.elem package server.config.home.packages)) [
 assert workstation.config.home.activation ? seedPhotoGimp;
 assert personal.config.home.activation ? seedPhotoGimp;
 assert !(server.config.home.activation ? seedPhotoGimp);
-assert lib.elem "affinity" workstation.config.sauce.guiApps;
-assert lib.elem pkgs.affinity-v3 workstation.config.home.packages;
-assert lib.elem pkgs.affinity-v3 personal.config.home.packages;
-assert !(lib.elem pkgs.affinity-v3 server.config.home.packages);
 assert personal.config.sauce.packageOverrides.bitwarden ? sauceTrayIcon;
 assert lib.elem personal.config.sauce.packageOverrides.bitwarden personal.config.home.packages;
 assert !(lib.elem personal.config.sauce.packageOverrides.bitwarden server.config.home.packages);
@@ -108,7 +104,6 @@ assert lib.all (app: lib.elem app workstation.config.sauce.guiApps) [
   "helio"
   "byod"
   "gimp"
-  "affinity"
   "kdenlive"
   "shotcut"
   "davinci-resolve"
@@ -133,7 +128,6 @@ assert lib.all (package: lib.elem package workstation.config.home.packages) [
   pkgs.shotcut
   pkgs.davinci-resolve
   pkgs.gimp
-  pkgs.affinity-v3
 ];
 assert lib.all (app: lib.elem app workstation.config.sauce.flatpaks) [
   "slack"

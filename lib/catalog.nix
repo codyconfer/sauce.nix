@@ -55,7 +55,6 @@
     obsidian = [ "obsidian" ];
     typora = [ "typora" ];
     libreoffice = [ "libreoffice" ];
-    affinity = [ "affinity-v3" ];
     reaper = [ "reaper" ];
     nam = [ "neural-amp-modeler-lv2" ];
     guitarix = [ "guitarix" ];

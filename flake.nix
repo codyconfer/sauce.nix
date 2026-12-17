@@ -4,10 +4,6 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-25.11";
-    affinity-nix = {
-      url = "github:mrshmllow/affinity-nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     grafana-labs = {
       url = "path:./flakes/grafana-labs";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -23,7 +19,7 @@
   };
 
   outputs =
-    inputs@{
+    {
       self,
       nixpkgs,
       nixpkgs-stable,
@@ -41,39 +37,7 @@
             config.allowUnfree = true;
           }).azure-cli;
       };
-      affinityOverlay =
-        final: prev:
-        nixpkgs.lib.optionalAttrs (prev.stdenv.hostPlatform.system == "x86_64-linux") (
-          let
-            upstream = inputs.affinity-nix.overlays.default final prev;
-            iconsPath = "${inputs.affinity-nix}/packages/affinity-v3/icons.nix";
-          in
-          upstream
-          // {
-            affinity-v3 = upstream.affinity-v3.override {
-              callPackage =
-                path: args:
-                prev.callPackage path (
-                  args
-                  // nixpkgs.lib.optionalAttrs (toString path == iconsPath) {
-                    # The archive URL loops in CI. Canva still serves the same hash-pinned icon.
-                    fetchurl =
-                      attrs:
-                      prev.fetchurl (
-                        attrs
-                        // {
-                          url = "https://static.canva.com/domain-assets/affinity/static/images/apple-touch-180x180-1.png";
-                        }
-                      );
-                  }
-                );
-            };
-          }
-        );
-      overlays = [
-        azureOverlay
-        affinityOverlay
-      ];
+      overlays = [ azureOverlay ];
       mkPkgs =
         system:
         import nixpkgs {

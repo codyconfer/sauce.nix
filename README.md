@@ -104,7 +104,7 @@ In Bash and Zsh, `update` first runs `pi update --extensions` when Pi is install
 
 Selection lists (`tools`, `guiApps`, `media`, `flatpaks`, `emulators`) use keys from `lib/catalog.nix`. Use `extraPackages` and `packageOverrides` to add or replace packages.
 
-The `sauce.nixosModules.profiles.workflows.default` profile supplies Firefox, Sway, Alacritty, Obsidian, Typora, LibreOffice, Slack, Easy Effects, Zen, and common media players/FFmpeg. The `sauce.nixosModules.profiles.workflows.dev` profile supplies SourceGit, VS Code, Zed, Docker, Podman Desktop, Ghidra, JetBrains Toolbox, and LM Studio. The `sauce.nixosModules.profiles.workflows.radio` profile supplies SDR++, Gqrx, qdmr, and Chirp. The `sauce.nixosModules.profiles.workflows.video` profile supplies OBS Studio, Kdenlive, and Shotcut, plus DaVinci Resolve on x86_64 Linux. The `sauce.nixosModules.profiles.workflows.music` profile supplies Sonic Pi, REAPER, Neural Amp Modeler (`nam`), Guitarix, Ardour, LMMS, Zrythm, Qtractor, Helio, and BYOD on x86_64 Linux. The `sauce.nixosModules.profiles.workflows.photo` profile supplies GIMP with PhotoGIMP and Affinity on x86_64 Linux.
+The `sauce.nixosModules.profiles.workflows.default` profile supplies Firefox, Sway, Alacritty, Obsidian, Typora, LibreOffice, Slack, Easy Effects, Zen, and common media players/FFmpeg. The `sauce.nixosModules.profiles.workflows.dev` profile supplies SourceGit, VS Code, Zed, Docker, Podman Desktop, Ghidra, JetBrains Toolbox, and LM Studio. The `sauce.nixosModules.profiles.workflows.radio` profile supplies SDR++, Gqrx, qdmr, and Chirp. The `sauce.nixosModules.profiles.workflows.video` profile supplies OBS Studio, Kdenlive, and Shotcut, plus DaVinci Resolve on x86_64 Linux. The `sauce.nixosModules.profiles.workflows.music` profile supplies Sonic Pi, REAPER, Neural Amp Modeler (`nam`), Guitarix, Ardour, LMMS, Zrythm, Qtractor, Helio, and BYOD on x86_64 Linux. The `sauce.nixosModules.profiles.workflows.photo` profile supplies GIMP with PhotoGIMP and digiKam.
 
 The `workflows.remote-vnc` profile adds WayVNC for serving VNC from wlroots-based Wayland compositors such as Sway; it does not enable or configure a service. The `workflows.client-vnc` profile adds Remmina as a Wayland-capable VNC client. Built-in workstation machines import their standard workflows. The server role suppresses GUI, emulator, and Flatpak selections, even if they are set.
 
@@ -115,12 +115,6 @@ Add capability profiles only when you need them. Tailscale defaults on for `head
 The `personal` profile configures Signal's Flatpak to store its local database key in the keyring with `SIGNAL_PASSWORD_STORE=gnome-libsecret`, using a per-app user override. COSMIC and GNOME on NixOS already enable GNOME Keyring. Other setups need an unlocked Secret Service provider.
 
 Flathub labels encrypted backends experimental and warns that data loss is possible. Before activation, quit Signal and back up `~/.var/app/org.signal.Signal`. Keep the keyring too; without it, the database may become unreadable. Restart Signal after activation. If `~/.local/share/flatpak/overrides/org.signal.Signal` already exists, merge any needed overrides into the profile and move the file aside before Home Manager activation. This protects the database key, not other local files or an unlocked session.
-
-### Affinity on Linux
-
-The `photo` workflow installs unified Affinity v3 on x86_64 Linux through [mrshmllow/affinity-nix](https://github.com/mrshmllow/affinity-nix), pinned in `flake.lock`. Other architectures skip it. Select `"affinity"` in `sauce.guiApps` to enable it elsewhere through this flake's NixOS or Home Manager module.
-
-Run `affinity-v3` or use its desktop launcher. This is unofficial Wine support, so expect compatibility bugs and complete any required sign-in interactively. User data lives in `$XDG_DATA_HOME/affinity-v3/` (normally `~/.local/share/affinity-v3/`). Wine and its dependencies may require a large first build; see upstream's binary-cache instructions if needed.
 
 ### Workstation audio, Bluetooth microphones, and MIDI
 
