@@ -18,6 +18,7 @@
   glib,
   gtk3,
   libgbm,
+  libglvnd,
   libx11,
   libxcb,
   libxcomposite,
@@ -61,6 +62,7 @@ stdenv.mkDerivation (finalAttrs: {
     glib
     gtk3
     libgbm
+    libglvnd
     libx11
     libxcb
     libxcomposite
