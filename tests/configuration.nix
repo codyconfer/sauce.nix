@@ -16,6 +16,11 @@ assert lib.hasInfix "SIGNAL_PASSWORD_STORE=gnome-libsecret" (
   personal.config.xdg.dataFile."flatpak/overrides/org.signal.Signal".text
 );
 assert lib.elem "gimp" workstation.config.sauce.guiApps;
+assert lib.elem "balena-etcher" workstation.config.sauce.guiApps;
+assert lib.elem workstation.config.sauce.packageOverrides.balena-etcher
+  workstation.config.home.packages;
+assert
+  !(lib.elem workstation.config.sauce.packageOverrides.balena-etcher server.config.home.packages);
 assert lib.elem pkgs.gimp workstation.config.home.packages;
 assert lib.all (package: !(lib.elem package server.config.home.packages)) [
   pkgs.gimp

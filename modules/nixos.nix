@@ -465,6 +465,9 @@ in
         # Home Manager's package alone does not register system-wide polkit actions.
         environment.systemPackages = [ (cfg.packageOverrides.bitwarden or pkgs.bitwarden-desktop) ];
       })
+      (mkIf (selected "balena-etcher") {
+        security.polkit.enable = true;
+      })
       (mkIf sys.rslsync {
         systemd.tmpfiles.rules = [ "d /var/lib/resilio-sync/sync 2770 rslsync rslsync -" ];
       })

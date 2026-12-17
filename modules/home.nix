@@ -73,6 +73,9 @@ in
         );
         sauce.packageOverrides.loglit = lib.mkDefault (pkgs.callPackage ../packages/loglit.nix { });
         sauce.packageOverrides.byod = lib.mkDefault (pkgs.callPackage ../packages/byod.nix { });
+        sauce.packageOverrides.balena-etcher = lib.mkDefault (
+          pkgs.callPackage ../packages/balena-etcher.nix { }
+        );
         assertions = [
           {
             assertion = pkgs.stdenv.hostPlatform.isLinux;
