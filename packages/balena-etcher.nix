@@ -111,6 +111,17 @@ stdenv.mkDerivation (finalAttrs: {
 
   preFixup = ''
     addAutoPatchelfSearchPath "$out/lib/balena-etcher"
+
+    # etcher-util is a pkg-packed Node executable; patchelf changes the file
+    # layout that pkg uses to locate its embedded payload. Keep the vendor ELF
+    # intact and restore it after autoPatchelf has processed the other binaries.
+    cp "$out/lib/balena-etcher/resources/etcher-util" "$TMPDIR/etcher-util"
+    restoreEtcherUtil() {
+      cp "$TMPDIR/etcher-util" "$out/lib/balena-etcher/resources/etcher-util"
+      chmod 0555 "$out/lib/balena-etcher/resources/etcher-util"
+    }
+    postFixupHooks+=(restoreEtcherUtil)
+
     makeWrapper "$out/lib/balena-etcher/etcher" "$out/bin/balena-etcher" \
       "''${gappsWrapperArgs[@]}" \
       --prefix PATH : ${
