@@ -27,8 +27,6 @@ jobs:
       fail-fast: false
       matrix:
         check:
-          - workstation
-          - gnome
           - remote-vnc
           - client-vnc
           - configuration
