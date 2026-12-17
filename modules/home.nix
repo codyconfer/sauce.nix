@@ -137,22 +137,14 @@ in
           ++ packages "media" (lib.filter (name: desktop || name == "ffmpeg") cfg.media)
           ++ lib.optionals desktop (packages "guiApps" cfg.guiApps ++ packages "emulators" cfg.emulators)
           ++ lib.optionals (desktop && builtins.elem "qemu" cfg.emulators) [ pkgs.virt-manager ]
-          ++ lib.optionals (desktop && builtins.elem "cosmic" cfg.desktopEnvironments) [
-            pkgs.forecast
-            pkgs.wlopm
-            pkgs.swayidle
-            pkgs.brightnessctl
-            (import ../packages/cosmic { inherit pkgs; }).cosmic-ext-applet-workspace-icons
-            (import ../packages/cosmic { inherit pkgs; }).cosmic-ext-applet-eyedropper
-            (import ../packages/cosmic { inherit pkgs; }).cosmic-ext-applet-privacy-indicator
-            (import ../packages/cosmic { inherit pkgs; }).kdeconnect
-            (import ../packages/cosmic { inherit pkgs; }).caffeine-applet
-            (import ../packages/cosmic { inherit pkgs; }).clipboard-manager
-            (import ../packages/cosmic { inherit pkgs; }).cosmic-ext-applet-world-clock
-            (import ../packages/cosmic { inherit pkgs; }).cosmic-ext-applet-trash
-            (import ../packages/cosmic { inherit pkgs; }).cosmic-ext-applet-status-hub
-            (import ../packages/cosmic { inherit pkgs; }).cosmic-ext-applet-weather
-          ]
+          ++ lib.optionals (desktop && builtins.elem "cosmic" cfg.desktopEnvironments) (
+            [
+              pkgs.wlopm
+              pkgs.swayidle
+              pkgs.brightnessctl
+            ]
+            ++ builtins.attrValues (import ../packages/cosmic/applets.nix { inherit pkgs; })
+          )
           ++ cfg.extraPackages;
 
         home.sessionPath = [

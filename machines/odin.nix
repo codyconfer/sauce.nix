@@ -21,6 +21,7 @@ in
     ../profiles/workflows/photo.nix
     ../profiles/workflows/gaming.nix
     ../profiles/personal.nix
+    ../profiles/resilio.nix
   ];
 
   # Disk layout, bootloader, and installation state belong in /etc/nixos.

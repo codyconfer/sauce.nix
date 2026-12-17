@@ -1,6 +1,7 @@
 {
   pkgs,
   mkSystem,
+  tyrModule,
 }:
 let
   inherit (pkgs) lib;
@@ -23,7 +24,7 @@ let
     { sauce.system.user = lib.mkForce "tester"; }
   ];
   tyr = evaluate [
-    ../machines/tyr.nix
+    tyrModule
     { sauce.system.user = lib.mkForce "tester"; }
   ];
   serverSsh = evaluate [
@@ -254,6 +255,7 @@ assert odin.networking.hostName == "odin";
 assert odin.sauce.machineRole == "workstation";
 assert
   odin.sauce.system.devbox.codeServerEnvironmentFile == "/var/lib/sauce/secrets/code-server.env";
+assert workstation.services.resilio.enable;
 assert odin.services.resilio.enable;
 assert odin.services.resilio.enableWebUI;
 assert odin.services.resilio.httpListenAddr == workstation.services.resilio.httpListenAddr;
@@ -340,6 +342,22 @@ assert
   } serverSsh.services.firewalld.zones.tailscale.ports);
 assert !tyr.services.caddy.enable;
 assert tyr.networking.hostName == "tyr";
+assert tyr.services.kolide-launcher.enable;
+assert
+  tyr.systemd.services.kolide-launcher.unitConfig.ConditionPathExists == "/etc/kolide-k2/secret";
+assert tyr.programs.nix-ld.enable;
+assert
+  tyr.systemd.services.orbit.environment.ORBIT_FLEET_URL == "https://grafanalabs.cloud.fleetdm.com";
+assert tyr.systemd.services.orbit.environment.ORBIT_FLEET_DESKTOP == "true";
+assert
+  tyr.systemd.services.orbit.serviceConfig.LoadCredential
+  == "enroll-secret:/var/lib/sauce/secrets/fleet-enroll-secret";
+assert !(workstation.systemd.services ? orbit);
+assert !(odin.systemd.services ? orbit);
+assert !(workstation.systemd.services ? kolide-launcher);
+assert !(odin.systemd.services ? kolide-launcher);
+assert !tyr.services.resilio.enable;
+assert !(tyr.systemd.services ? resilio);
 assert tyr.sauce.machineRole == "workstation";
 assert tyr.time.timeZone == workstation.time.timeZone;
 assert tyr.sauce.desktopEnvironments == workstation.sauce.desktopEnvironments;

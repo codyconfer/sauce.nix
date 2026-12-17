@@ -10,19 +10,7 @@ let
   waybarSwayText = workstation.config.xdg.configFile."waybar/config-sway.jsonc".text;
   flatpakText = lib.concatStringsSep " " workstation.config.systemd.user.services.sauce-flatpaks.Service.ExecStart;
   serverFiles = builtins.attrNames server.config.xdg.configFile;
-  cosmicPackages = [
-    pkgs.forecast
-    (import ../packages/cosmic { inherit pkgs; }).cosmic-ext-applet-workspace-icons
-    (import ../packages/cosmic { inherit pkgs; }).cosmic-ext-applet-eyedropper
-    (import ../packages/cosmic { inherit pkgs; }).cosmic-ext-applet-privacy-indicator
-    (import ../packages/cosmic { inherit pkgs; }).kdeconnect
-    (import ../packages/cosmic { inherit pkgs; }).caffeine-applet
-    (import ../packages/cosmic { inherit pkgs; }).clipboard-manager
-    (import ../packages/cosmic { inherit pkgs; }).cosmic-ext-applet-world-clock
-    (import ../packages/cosmic { inherit pkgs; }).cosmic-ext-applet-trash
-    (import ../packages/cosmic { inherit pkgs; }).cosmic-ext-applet-status-hub
-    (import ../packages/cosmic { inherit pkgs; }).cosmic-ext-applet-weather
-  ];
+  cosmicPackages = builtins.attrValues (import ../packages/cosmic/applets.nix { inherit pkgs; });
 in
 assert lib.hasInfix "SIGNAL_PASSWORD_STORE=gnome-libsecret" (
   personal.config.xdg.dataFile."flatpak/overrides/org.signal.Signal".text

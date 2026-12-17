@@ -8,6 +8,10 @@
       url = "github:mrshmllow/affinity-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    grafana-labs = {
+      url = "path:./flakes/grafana-labs";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -23,6 +27,7 @@
       self,
       nixpkgs,
       nixpkgs-stable,
+      grafana-labs,
       home-manager,
       lanzaboote,
       ...
@@ -113,10 +118,12 @@
           ./machines/odin.nix
         ];
       };
+      nixosModules.grafana-labs = grafana-labs.nixosModules.default;
       nixosModules.tyr = {
         imports = [
           self.nixosModules.default
           ./machines/tyr.nix
+          self.nixosModules.grafana-labs
         ];
       };
       homeManagerModules.default = {
@@ -197,6 +204,7 @@
         // nixpkgs.lib.optionalAttrs (system == "x86_64-linux") {
           nixos-configuration = import ./tests/nixos-configuration.nix {
             inherit pkgs mkSystem;
+            tyrModule = self.nixosModules.tyr;
           };
           nixos-smoke = import ./tests/nixos-smoke.nix {
             inherit pkgs;

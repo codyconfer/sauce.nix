@@ -72,11 +72,7 @@ in
       default = cfg.ssh.enable || cfg.devbox.enable;
       description = "Tailscale; enabled by default for SSH and devbox profiles.";
     };
-    rslsync = mkOption {
-      type = types.bool;
-      default = cfg.machineRole == "workstation";
-      description = "Resilio Sync; enabled by default on workstations.";
-    };
+    rslsync = lib.mkEnableOption "Resilio Sync (enabled by the resilio profile)";
     nvidia = lib.mkEnableOption "proprietary NVIDIA driver (configure PRIME bus IDs in your host module if needed)";
     fingerprint = lib.mkEnableOption "fprintd authentication";
     fwupd = mkOption {

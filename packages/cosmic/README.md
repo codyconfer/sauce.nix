@@ -1,76 +1,32 @@
-# Additional COSMIC applications
+# Standalone COSMIC applet bundle
 
-`modules/home.nix` installs these packages when COSMIC is selected on a
-non-server role. This only installs applications and applet desktop entries;
-it does not modify panel configuration or automatically enable applets.
+Install the applet bundle into an existing COSMIC session:
 
-| Upstream repository | Local attribute | Installed executable |
-| --- | --- | --- |
-| mariinkys/starrydex | starrydex | starrydex |
-| cosmic-utils/clipboard-manager | clipboard-manager | cosmic-ext-applet-clipboard-manager |
-| Ebbo/cosmic-applet-music-player | cosmic-applet-music-player | cosmic-ext-applet-music-player |
-| AceMythos/cosmic-power-monitor | cosmic-power-monitor | cosmic-power-monitor |
-| nalladev/cosmic-ext-applet-eyedropper | cosmic-ext-applet-eyedropper | cosmic-ext-applet-eyedropper |
+```sh
+nix profile install 'github:codyconfer/sauce.nix?dir=packages/cosmic'
+```
 
-The other two requested projects use `pkgs.forecast` (cosmic-utils/forecast)
-from the existing locked nixpkgs.
+From a checkout, use `nix profile install path:./packages/cosmic`. To install
+one applet, append its attribute (for example `#caffeine-applet`). The flake
+supports `x86_64-linux` and `aarch64-linux` and does not install COSMIC itself,
+change panel layouts, or automatically enable applets. If you already use
+.sauce's COSMIC profile, you don't need a second copy.
 
-Sources and Cargo dependency trees are fixed by revision and SHA-256 in
-`sources.json`. No additional flake inputs or Rust toolchain changes are
-required. The libcosmic setup hook supplies graphics libraries and wraps
-applications with their data/icon paths.
+`applets.nix` lists the packages selected by both the bundle and Home Manager.
+Forecast comes from nixpkgs; the other applets use the pinned definitions in
+`default.nix` and `sources.json`. The standalone flake locks nixpkgs separately.
 
 ## Verification and updates
 
-From the repository root, evaluate the package-selection assertions without
-building an entire desktop closure:
+From the repository root:
 
 ```sh
+nix flake check --no-build --all-systems path:./packages/cosmic
+nix build --no-link path:./packages/cosmic#caffeine-applet
 nix build --no-link path:.#checks.x86_64-linux.configuration
 ```
 
-To build a particular package (replace `starrydex` as appropriate):
-
-```sh
-nix build --no-link --impure --expr '
-  let
-    flake = builtins.getFlake (toString ./.);
-    pkgs = import flake.inputs.nixpkgs { system = "x86_64-linux"; };
-  in (import ./packages/cosmic { inherit pkgs; }).starrydex
-'
-```
-
-For updates, inspect the selected upstream commit and its Cargo.lock, update
-`rev`, `version`, and source `hash`, then recompute `cargoHash` using the Nix
-fixed-output hash mismatch workflow. Never leave placeholder hashes. Build the
-changed package, check the installed executable and desktop/icon/metainfo
-paths, and rerun the configuration check. These are independent libcosmic
-applications; a successful configuration evaluation alone does not establish
-that each upstream revision compiles or works in a live COSMIC session.
-
-Cupola and Compass were removed because their upstream tests blocked system
-updates. Camera was also removed. The package set now contains five local
-applications plus the two
-nixpkgs packages listed above.
-
-## Initial verification (2026-11-04)
-
-- Configuration assertions pass, including installation of all 11 projects and
-  their absence from server selections; formatting and LSP checks pass.
-- All nine local package derivations evaluate for x86_64-linux and
-  aarch64-linux. Source fetching and all nine Cargo vendor builds succeed.
-- Each local package's asset-install phase was run against its pinned source;
-  desktop entries, matching icons, and metainfo files were installed correctly.
-- Full binary builds were attempted, but stopped during lengthy compilation
-  (Power Monitor reached Rust compilation). Camera was also built
-  directly with a 180-second limit after adding its libcamera/libudev build
-  dependencies; it reached Rust compilation before timing out. A separate
-  pkg-config check using Camera's exact build inputs passes for libcamera,
-  libudev, dav1d, gstreamer-1.0, and gstreamer-app-1.0. No complete binary build
-  or live COSMIC runtime test is claimed; complete build phases remain
-  unverified.
-- The broader `checks.x86_64-linux.nixos-configuration` check fails because it
-  expects `/run/secrets/sauce-code-server.env`, while the module supplies
-  `/var/lib/sauce/secrets/code-server.env`. The identical failure was reproduced
-  on unchanged HEAD (`b806cdc01877ecc6748dc4d91c55c506ee8ba301`); it is unrelated
-  to these additions and was left unchanged.
+When updating a local applet, review its upstream commit and `Cargo.lock`,
+update the source revision, version, and hash in `sources.json`, and recompute
+the `cargoHash`. Build the applet and verify its executable, desktop entry,
+icons, and metadata. Flake evaluation alone does not compile the applets.
