@@ -18,10 +18,12 @@ Forecast comes from nixpkgs; the other applets use the pinned definitions in
 
 ## Verification and updates
 
-From the repository root:
+CI evaluates this flake on both architectures without compiling the applets.
+To build the full bundle or an individual applet, run locally from the root:
 
 ```sh
 nix flake check --no-build --all-systems path:./packages/cosmic
+nix build --no-link path:./packages/cosmic#default
 nix build --no-link path:./packages/cosmic#caffeine-applet
 nix build --no-link path:.#checks.x86_64-linux.configuration
 ```
