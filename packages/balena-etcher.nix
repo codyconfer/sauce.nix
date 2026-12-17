@@ -120,7 +120,7 @@ stdenv.mkDerivation (finalAttrs: {
           xdg-utils
         ]
       } \
-      --add-flags --disable-setuid-sandbox
+      --add-flags "--disable-setuid-sandbox --ozone-platform=x11"
   '';
 
   meta = {
