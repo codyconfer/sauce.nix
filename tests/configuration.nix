@@ -10,24 +10,17 @@ let
   waybarSwayText = workstation.config.xdg.configFile."waybar/config-sway.jsonc".text;
   flatpakText = lib.concatStringsSep " " workstation.config.systemd.user.services.sauce-flatpaks.Service.ExecStart;
   serverFiles = builtins.attrNames server.config.xdg.configFile;
-  cosmicPackages = [
-    pkgs.forecast
-    (import ../packages/cosmic { inherit pkgs; }).cosmic-ext-applet-workspace-icons
-    (import ../packages/cosmic { inherit pkgs; }).cosmic-ext-applet-eyedropper
-    (import ../packages/cosmic { inherit pkgs; }).cosmic-ext-applet-privacy-indicator
-    (import ../packages/cosmic { inherit pkgs; }).kdeconnect
-    (import ../packages/cosmic { inherit pkgs; }).caffeine-applet
-    (import ../packages/cosmic { inherit pkgs; }).clipboard-manager
-    (import ../packages/cosmic { inherit pkgs; }).cosmic-ext-applet-world-clock
-    (import ../packages/cosmic { inherit pkgs; }).cosmic-ext-applet-trash
-    (import ../packages/cosmic { inherit pkgs; }).cosmic-ext-applet-status-hub
-    (import ../packages/cosmic { inherit pkgs; }).cosmic-ext-applet-weather
-  ];
+  cosmicPackages = builtins.attrValues (import ../packages/cosmic/applets.nix { inherit pkgs; });
 in
 assert lib.hasInfix "SIGNAL_PASSWORD_STORE=gnome-libsecret" (
   personal.config.xdg.dataFile."flatpak/overrides/org.signal.Signal".text
 );
 assert lib.elem "gimp" workstation.config.sauce.guiApps;
+assert lib.elem "balena-etcher" workstation.config.sauce.guiApps;
+assert lib.elem workstation.config.sauce.packageOverrides.balena-etcher
+  workstation.config.home.packages;
+assert
+  !(lib.elem workstation.config.sauce.packageOverrides.balena-etcher server.config.home.packages);
 assert lib.elem pkgs.gimp workstation.config.home.packages;
 assert lib.all (package: !(lib.elem package server.config.home.packages)) [
   pkgs.gimp
@@ -39,10 +32,6 @@ assert lib.all (package: !(lib.elem package server.config.home.packages)) [
 assert workstation.config.home.activation ? seedPhotoGimp;
 assert personal.config.home.activation ? seedPhotoGimp;
 assert !(server.config.home.activation ? seedPhotoGimp);
-assert lib.elem "affinity" workstation.config.sauce.guiApps;
-assert lib.elem pkgs.affinity-v3 workstation.config.home.packages;
-assert lib.elem pkgs.affinity-v3 personal.config.home.packages;
-assert !(lib.elem pkgs.affinity-v3 server.config.home.packages);
 assert personal.config.sauce.packageOverrides.bitwarden ? sauceTrayIcon;
 assert lib.elem personal.config.sauce.packageOverrides.bitwarden personal.config.home.packages;
 assert !(lib.elem personal.config.sauce.packageOverrides.bitwarden server.config.home.packages);
@@ -120,7 +109,6 @@ assert lib.all (app: lib.elem app workstation.config.sauce.guiApps) [
   "helio"
   "byod"
   "gimp"
-  "affinity"
   "kdenlive"
   "shotcut"
   "davinci-resolve"
@@ -145,7 +133,6 @@ assert lib.all (package: lib.elem package workstation.config.home.packages) [
   pkgs.shotcut
   pkgs.davinci-resolve
   pkgs.gimp
-  pkgs.affinity-v3
 ];
 assert lib.all (app: lib.elem app workstation.config.sauce.flatpaks) [
   "slack"

@@ -55,7 +55,7 @@
     obsidian = [ "obsidian" ];
     typora = [ "typora" ];
     libreoffice = [ "libreoffice" ];
-    affinity = [ "affinity-v3" ];
+    balena-etcher = null; # Provided by a local package override.
     reaper = [ "reaper" ];
     nam = [ "neural-amp-modeler-lv2" ];
     guitarix = [ "guitarix" ];

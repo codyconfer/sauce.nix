@@ -1,17 +1,10 @@
-{
-  lib,
-  pkgs,
-  ...
-}:
+{ lib, ... }:
 {
   sauce = {
-    guiApps = lib.mkDefault (
-      [
-        "gimp"
-        "digikam"
-      ]
-      ++ lib.optionals (pkgs.stdenv.hostPlatform.system == "x86_64-linux") [ "affinity" ]
-    );
+    guiApps = lib.mkDefault [
+      "gimp"
+      "digikam"
+    ];
     photoGimp = lib.mkDefault true;
   };
 }

@@ -17,8 +17,13 @@ jobs:
       - uses: cachix/install-nix-action@d9186cbdca7adedf113a159fa91f725a27866771
       - name: Check formatting
         run: nix fmt -- --check $(git ls-files '*.nix')
-      - name: Evaluate every supported system without changing the lockfile
-        run: nix flake check --no-build --all-systems --no-update-lock-file
+      - name: Evaluate all systems and standalone flakes without building
+        run: |
+          nix flake check --no-build --all-systems --no-update-lock-file
+          for flake in ./packages/cosmic ./flakes/grafana-labs; do
+            nix flake check --no-build --all-systems --no-update-lock-file \
+              "path:$flake"
+          done
 
   build:
     needs: evaluate
@@ -26,6 +31,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # Full desktop activations and the COSMIC bundle are evaluation-only.
         check:
           - remote-vnc
           - client-vnc

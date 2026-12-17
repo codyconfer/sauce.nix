@@ -1,6 +1,6 @@
 # .sauce Nix configuration
 
-This repository describes a Linux setup managed with NixOS and Home Manager. It does not install Nix, repartition disks, or switch the running system on its own.
+This repository describes a Linux setup managed with NixOS and Home Manager. It does not install Nix, repartition disks, or switch the running system on its own. Use Nix 2.26 or newer for the root flake's relative flake inputs.
 
 ## Layout
 
@@ -74,7 +74,7 @@ Odin also uses Vanir's `/srv/sync` and `/srv/sync/downloads` directories and aut
 
 Before switching, create `/var/lib/sauce/secrets/resilio-webui.env`, owned by root with mode 0600. It must contain `RESILIO_WEBUI_LOGIN` and `RESILIO_WEBUI_PASSWORD_HASH` with a Resilio-compatible hash. The service will not start if the file or either value is missing. Keep these credentials out of Nix.
 
-Odin's code-server environment file now also uses the persistent `/var/lib/sauce/secrets/code-server.env`, matching Vanir and Tyr. Provision it with the format and permissions described below, not under `/run/secrets`.
+Odin's code-server environment file uses the persistent `/var/lib/sauce/secrets/code-server.env`, matching Vanir. Provision it with the format and permissions described below, not under `/run/secrets`.
 
 The `headless/ssh` and `headless/devbox` profiles are separate. The first enables SSH; the second enables code-server and its Caddy proxy. Both are restricted to Tailscale. Before switching, provision Tailscale, SSH keys, and code-server credentials as described below. Keep storage, bootloader, authentication, and installed state versions local, as with Vanir.
 
@@ -82,7 +82,9 @@ The `headless/ssh` and `headless/devbox` profiles are separate. The first enable
 
 Use `sauce.nixosModules.tyr` for Tyr. `machines/tyr.nix` starts from Vanir's selections: Sway and COSMIC, Alacritty, the `codyconfer` user, Denver timezone, Intel KVM and graphics, and the proprietary NVIDIA driver, including Sway's `--unsupported-gpu` opt-in. It sets the hostname to `tyr` and adds `profiles/work.nix`, exported as `sauce.nixosModules.profiles.work`.
 
-Tyr does not enable the `headless/ssh` profile, but Tailscale remains enabled. Adjust the hardware selections locally if Tyr differs from this baseline. As with Vanir, keep storage, bootloader, account authentication, and installed state versions local.
+Tyr does not enable the `headless/ssh` or `resilio` profiles, but Tailscale remains enabled. It imports the standalone [Grafana Labs flake](flakes/grafana-labs/README.md) for Fleet Orbit, Fleet Desktop, and Kolide-backed Okta Device Trust. Provision both enrollment files listed there before switching. The separate Okta Verify app is not included.
+
+Adjust the hardware selections locally if Tyr differs from this baseline. As with Vanir, keep storage, bootloader, account authentication, and installed state versions local.
 
 ## Home Manager
 
@@ -92,7 +94,7 @@ Standalone Home Manager users can import `sauce.homeManagerModules.default` and 
 
 The COSMIC profile enables the desktop and manages three custom shortcuts: Super+Enter opens a terminal, Super+Backspace closes the focused window, and Super+N minimizes it. Other desktop preferences are left alone.
 
-For non-server roles that select COSMIC, Home Manager also installs StarryDex, Forecast, Clipboard Manager, Music Player (Ebbo), Power Monitor, and Eyedropper. You can add applets manually; the profile does not change panel layouts or enabled applets. Forecast comes from pinned nixpkgs. The other five use local Rust packages in `packages/cosmic/`, with pinned source and dependency hashes in `packages/cosmic/sources.json`. Cupola and Compass were removed because their upstream tests blocked system updates.
+For non-server roles that select COSMIC, Home Manager also installs the packages listed in `packages/cosmic/applets.nix`. You can install that same selection separately with the [standalone COSMIC flake](packages/cosmic/README.md). Neither changes panel layouts or enables applets automatically.
 
 Machine roles (`workstation`, `server`) are separate from desktop sessions. Built-in workstation configurations default to Sway under UWSM. KDE, GNOME, and COSMIC use their native Ly sessions when selected alongside Sway. Combine session profiles as needed.
 
@@ -102,23 +104,17 @@ In Bash and Zsh, `update` first runs `pi update --extensions` when Pi is install
 
 Selection lists (`tools`, `guiApps`, `media`, `flatpaks`, `emulators`) use keys from `lib/catalog.nix`. Use `extraPackages` and `packageOverrides` to add or replace packages.
 
-The `sauce.nixosModules.profiles.workflows.default` profile supplies Firefox, Sway, Alacritty, Obsidian, Typora, LibreOffice, Slack, Easy Effects, Zen, and common media players/FFmpeg. The `sauce.nixosModules.profiles.workflows.dev` profile supplies SourceGit, VS Code, Zed, Docker, Podman Desktop, Ghidra, JetBrains Toolbox, and LM Studio. The `sauce.nixosModules.profiles.workflows.radio` profile supplies SDR++, Gqrx, qdmr, and Chirp. The `sauce.nixosModules.profiles.workflows.video` profile supplies OBS Studio, Kdenlive, and Shotcut, plus DaVinci Resolve on x86_64 Linux. The `sauce.nixosModules.profiles.workflows.music` profile supplies Sonic Pi, REAPER, Neural Amp Modeler (`nam`), Guitarix, Ardour, LMMS, Zrythm, Qtractor, Helio, and BYOD on x86_64 Linux. The `sauce.nixosModules.profiles.workflows.photo` profile supplies GIMP with PhotoGIMP and Affinity on x86_64 Linux.
+The `sauce.nixosModules.profiles.workflows.default` profile supplies Firefox, Sway, Alacritty, Obsidian, Typora, LibreOffice, Slack, Easy Effects, Zen, and common media players/FFmpeg. It also installs balenaEtcher on x86_64 Linux, using the official release and the normal polkit authorization prompt for writing to drives. The `sauce.nixosModules.profiles.workflows.dev` profile supplies SourceGit, VS Code, Zed, Docker, Podman Desktop, Ghidra, JetBrains Toolbox, and LM Studio. The `sauce.nixosModules.profiles.workflows.radio` profile supplies SDR++, Gqrx, qdmr, and Chirp. The `sauce.nixosModules.profiles.workflows.video` profile supplies OBS Studio, Kdenlive, and Shotcut, plus DaVinci Resolve on x86_64 Linux. The `sauce.nixosModules.profiles.workflows.music` profile supplies Sonic Pi, REAPER, Neural Amp Modeler (`nam`), Guitarix, Ardour, LMMS, Zrythm, Qtractor, Helio, and BYOD on x86_64 Linux. The `sauce.nixosModules.profiles.workflows.photo` profile supplies GIMP with PhotoGIMP and digiKam.
 
 The `workflows.remote-vnc` profile adds WayVNC for serving VNC from wlroots-based Wayland compositors such as Sway; it does not enable or configure a service. The `workflows.client-vnc` profile adds Remmina as a Wayland-capable VNC client. Built-in workstation machines import their standard workflows. The server role suppresses GUI, emulator, and Flatpak selections, even if they are set.
 
 NixOS workstations default to the NixOS Plymouth theme; other roles default to no theme. When Plymouth is enabled, `sauce.system.plymouthScale` sets the device scale in both the initrd and installed system. It defaults to `1`; Vanir sets it to `2`. Rebuild NixOS and reboot to see the new scale at startup.
 
-Add capability profiles only when you need them. Tailscale defaults on for `headless/ssh` and `headless/devbox`; Resilio Sync defaults on for workstations.
+Add capability profiles only when you need them. Tailscale defaults on for `headless/ssh` and `headless/devbox`. Resilio Sync is opt-in via `sauce.nixosModules.profiles.resilio`. Odin and Vanir already include it and keep their authenticated Web UIs; the profile by itself does not enable the Web UI.
 
 The `personal` profile configures Signal's Flatpak to store its local database key in the keyring with `SIGNAL_PASSWORD_STORE=gnome-libsecret`, using a per-app user override. COSMIC and GNOME on NixOS already enable GNOME Keyring. Other setups need an unlocked Secret Service provider.
 
 Flathub labels encrypted backends experimental and warns that data loss is possible. Before activation, quit Signal and back up `~/.var/app/org.signal.Signal`. Keep the keyring too; without it, the database may become unreadable. Restart Signal after activation. If `~/.local/share/flatpak/overrides/org.signal.Signal` already exists, merge any needed overrides into the profile and move the file aside before Home Manager activation. This protects the database key, not other local files or an unlocked session.
-
-### Affinity on Linux
-
-The `photo` workflow installs unified Affinity v3 on x86_64 Linux through [mrshmllow/affinity-nix](https://github.com/mrshmllow/affinity-nix), pinned in `flake.lock`. Other architectures skip it. Select `"affinity"` in `sauce.guiApps` to enable it elsewhere through this flake's NixOS or Home Manager module.
-
-Run `affinity-v3` or use its desktop launcher. This is unofficial Wine support, so expect compatibility bugs and complete any required sign-in interactively. User data lives in `$XDG_DATA_HOME/affinity-v3/` (normally `~/.local/share/affinity-v3/`). Wine and its dependencies may require a large first build; see upstream's binary-cache instructions if needed.
 
 ### Workstation audio, Bluetooth microphones, and MIDI
 
