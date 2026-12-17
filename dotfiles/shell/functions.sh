@@ -178,6 +178,7 @@ update() {
   local repo="${SAUCE_REPO:-$HOME/sauce.nix}"
   local flake="${SAUCE_NIX_FLAKE:-/etc/nixos}"
   local unit="nixos-rebuild-switch-to-configuration.service"
+  local action rc
   case "$(systemctl show --property=ActiveState --value "$unit")" in
   active|activating|reloading|deactivating)
     printf 'A NixOS activation is still running. Wait for it before updating.\n' >&2
@@ -190,7 +191,21 @@ update() {
   fi
   git -C "$repo" pull --ff-only &&
     sudo nix flake update --flake "$flake" &&
-    sudo nixos-rebuild switch --flake "$flake#${SAUCE_NIX_HOST:-$(hostname)}" "$@"
+    sudo nixos-rebuild switch --flake "$flake#${SAUCE_NIX_HOST:-$(hostname)}" "$@" || return
+
+  if command -v flatpak >/dev/null 2>&1; then
+    flatpak update --noninteractive || return
+  fi
+
+  if command -v fwupdmgr >/dev/null 2>&1; then
+    for action in refresh update; do
+      sudo fwupdmgr --no-reboot-check --no-unreported-check "$action" || {
+        rc=$?
+        # fwupdmgr returns 2 when there is nothing to do.
+        [ "$rc" -eq 2 ] || return "$rc"
+      }
+    done
+  fi
 }
 
 alias docker-containers='list_docker_containers'

@@ -1,6 +1,6 @@
 # .sauce Nix configuration
 
-This repository describes a Linux setup managed with NixOS and Home Manager. It does not install Nix, repartition disks, or switch the running system on its own. Keep it and any live chezmoi-managed dotfiles from managing the same files.
+This repository describes a Linux setup managed with NixOS and Home Manager. It does not install Nix, repartition disks, or switch the running system on its own.
 
 ## Layout
 
@@ -98,7 +98,7 @@ Machine roles (`workstation`, `server`) are separate from desktop sessions. Buil
 
 Sway uses its configured terminal, Fuzzel, Waybar styling, Mod-key/workspace/launch/lock workflows, and power controls. Weather and night-light features that use location are disabled until both coordinates are set in the local host configuration.
 
-In Bash and Zsh, `update` first runs `pi update --extensions` when Pi is installed, then pulls the sauce repository (`SAUCE_REPO`, default `~/sauce.nix`), updates the NixOS flake inputs (`SAUCE_NIX_FLAKE`, default `/etc/nixos`), and builds and switches the selected host. `SAUCE_NIX_HOST` defaults to the machine hostname. Each step must succeed before the next begins, and arguments are passed to both build and switch. The lock file is updated locally. `sauce` only builds and switches. These defaults do not use the legacy `~/.sauce` path.
+In Bash and Zsh, `update` first runs `pi update --extensions` when Pi is installed, then pulls the sauce repository (`SAUCE_REPO`, default `~/sauce.nix`), updates the NixOS flake inputs (`SAUCE_NIX_FLAKE`, default `/etc/nixos`), and builds and switches the selected host. `SAUCE_NIX_HOST` defaults to the machine hostname. Arguments are forwarded to `nixos-rebuild switch`. After a successful switch, `update` refreshes installed Flatpaks and runs `fwupdmgr refresh` and `fwupdmgr update` when those tools are installed. Firmware updates may ask for confirmation, but `update` never reboots. Reboot manually if an update requires it. The lock file is updated locally. `sauce` only builds and switches. These defaults do not use the legacy `~/.sauce` path.
 
 Selection lists (`tools`, `guiApps`, `media`, `flatpaks`, `emulators`) use keys from `lib/catalog.nix`. Use `extraPackages` and `packageOverrides` to add or replace packages.
 
