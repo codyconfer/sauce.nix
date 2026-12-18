@@ -110,11 +110,11 @@ The `headless.remote-vnc` profile adds WayVNC for serving VNC from wlroots-based
 
 NixOS workstations default to the NixOS Plymouth theme; other roles default to no theme. When Plymouth is enabled, `sauce.system.plymouthScale` sets the device scale in both the initrd and installed system. It defaults to `1`; Vanir sets it to `2`. Rebuild NixOS and reboot to see the new scale at startup.
 
-Workflow profiles live in the standalone `flakes/workflows` flake. The root flake re-exports them under `sauce.nixosModules.profiles.workflows`.
+Workflow profiles and custom package definitions live in the standalone `flakes/workflows` flake. The root flake re-exports profiles under `sauce.nixosModules.profiles.workflows`; package outputs are available as `workflows.packages.x86_64-linux.<name>` (`balena-etcher`, `bitwarden`, `byod`, `loglit`, and `photogimp`).
 
 Add capability profiles only when you need them. Tailscale defaults on for `headless/ssh` and `headless/devbox`. Resilio Sync is opt-in via `sauce.nixosModules.profiles.resilio`. Odin and Vanir already include it and keep their authenticated Web UIs; the profile by itself enables the Web UI.
 
-The `personal` profile configures Signal's Flatpak to store its local database key in the keyring with `SIGNAL_PASSWORD_STORE=gnome-libsecret`, using a per-app user override. COSMIC and GNOME on NixOS already enable GNOME Keyring. Other setups need an unlocked Secret Service provider.
+The standalone `flakes/personal` flake exports the personal profile; the root flake re-exports it as `sauce.nixosModules.profiles.personal`. It configures Signal's Flatpak to store its local database key in the keyring with `SIGNAL_PASSWORD_STORE=gnome-libsecret`, using a per-app user override. COSMIC and GNOME on NixOS already enable GNOME Keyring. Other setups need an unlocked Secret Service provider.
 
 Flathub labels encrypted backends experimental and warns that data loss is possible. Before activation, quit Signal and back up `~/.var/app/org.signal.Signal`. Keep the keyring too; without it, the database may become unreadable. Restart Signal after activation. If `~/.local/share/flatpak/overrides/org.signal.Signal` already exists, merge any needed overrides into the profile and move the file aside before Home Manager activation. This protects the database key, not other local files or an unlocked session.
 
@@ -138,7 +138,7 @@ Standalone Home Manager installs only the GUIs. Configure RTL-SDR permissions an
 
 ### Personal video and image editing
 
-The `personal` profile installs GIMP (`gimp`). DaVinci Resolve needs compatible GPU drivers and OpenCL support.
+The personal profile also installs GIMP (`gimp`). DaVinci Resolve needs compatible GPU drivers and OpenCL support.
 
 GIMP receives the pinned [PhotoGIMP](https://github.com/Diolinux/PhotoGIMP) Photoshop-style layout, shortcuts, splash screen, and UI adjustments. Close GIMP before the first activation. Before copying the patch, the activation backs up existing settings beside `~/.config/GIMP/<major.minor>` in a `*.photogimp-backup.*` directory. Settings remain writable, and a `.sauce-photogimp-initialized` marker keeps later activations from overwriting your customizations. Custom XDG config locations are respected. The patch is applied only when the photo workflow selects GIMP on a non-server role.
 
@@ -146,9 +146,9 @@ To restore the old settings, close GIMP, move the patched version directory asid
 
 ### Bitwarden system authentication
 
-The default Bitwarden package uses a grayscale Linux tray icon in all desktops, including Sway and COSMIC. The launcher and window icons are unchanged. `packages/bitwarden.nix` builds a separate tray asset; a custom `sauce.packageOverrides.bitwarden` takes precedence. Rebuild and fully quit and reopen Bitwarden to apply the change. This source override may require a local Bitwarden build instead of the upstream binary cache.
+The default Bitwarden package uses a grayscale Linux tray icon in all desktops, including Sway and COSMIC. The launcher and window icons are unchanged. `flakes/workflows/packages/bitwarden.nix` builds a separate tray asset; a custom `sauce.packageOverrides.bitwarden` takes precedence. Rebuild and fully quit and reopen Bitwarden to apply the change. This source override may require a local Bitwarden build instead of the upstream binary cache.
 
-On NixOS, selecting `"bitwarden"` in `sauce.guiApps` (as the `personal` profile does) also installs the desktop package system-wide to register its bundled polkit policy, and enables polkit. The configured Sway session starts a polkit agent. KDE, GNOME, and COSMIC provide their own. Custom sessions need a running authentication agent. No passwordless polkit authorization is added.
+On NixOS, selecting `"bitwarden"` in `sauce.guiApps` (as the personal profile does) also installs the desktop package system-wide to register its bundled polkit policy, and enables polkit. The configured Sway session starts a polkit agent. KDE, GNOME, and COSMIC provide their own. Custom sessions need a running authentication agent. No passwordless polkit authorization is added.
 
 Standalone Home Manager users must arrange the system policy and agent themselves. After rebuilding, follow [Bitwarden's biometric setup](https://bitwarden.com/help/biometrics/):
 

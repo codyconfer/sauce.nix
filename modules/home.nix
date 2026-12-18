@@ -69,12 +69,16 @@ in
     lib.mkMerge [
       {
         sauce.packageOverrides.bitwarden = lib.mkDefault (
-          import ../packages/bitwarden.nix { inherit pkgs; }
+          import ../flakes/workflows/packages/bitwarden.nix { inherit pkgs; }
         );
-        sauce.packageOverrides.loglit = lib.mkDefault (pkgs.callPackage ../packages/loglit.nix { });
-        sauce.packageOverrides.byod = lib.mkDefault (pkgs.callPackage ../packages/byod.nix { });
+        sauce.packageOverrides.loglit = lib.mkDefault (
+          pkgs.callPackage ../flakes/workflows/packages/loglit.nix { }
+        );
+        sauce.packageOverrides.byod = lib.mkDefault (
+          pkgs.callPackage ../flakes/workflows/packages/byod.nix { }
+        );
         sauce.packageOverrides.balena-etcher = lib.mkDefault (
-          pkgs.callPackage ../packages/balena-etcher.nix { }
+          pkgs.callPackage ../flakes/workflows/packages/balena-etcher.nix { }
         );
         assertions = [
           {

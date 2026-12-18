@@ -20,7 +20,7 @@ in
     ../flakes/workflows/music.nix
     ../flakes/workflows/photo.nix
     ../flakes/workflows/gaming.nix
-    ../profiles/personal.nix
+    ../flakes/personal/default.nix
     ../flakes/headless/resilio.nix
   ];
 

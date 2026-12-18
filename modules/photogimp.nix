@@ -16,7 +16,7 @@
       (
         lib.hm.dag.entryAfter [ "writeBoundary" ] ''
           run ${
-            lib.getExe (import ../packages/photogimp.nix { inherit pkgs; })
+            lib.getExe (import ../flakes/workflows/packages/photogimp.nix { inherit pkgs; })
           } ${lib.escapeShellArg "${config.xdg.configHome}/GIMP/${lib.versions.majorMinor pkgs.gimp.version}"}
         ''
       );

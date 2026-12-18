@@ -179,7 +179,7 @@ in
         ];
         nixpkgs.config.allowUnfree = true;
         sauce.packageOverrides.bitwarden = lib.mkDefault (
-          import ../packages/bitwarden.nix { inherit pkgs; }
+          import ../flakes/workflows/packages/bitwarden.nix { inherit pkgs; }
         );
         boot.loader.systemd-boot.configurationLimit = lib.mkForce 3;
         security.apparmor = {

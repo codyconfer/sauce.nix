@@ -12,7 +12,11 @@
     kde.url = "path:./flakes/kde";
     sway.url = "path:./flakes/sway";
     headless.url = "path:./flakes/headless";
-    workflows.url = "path:./flakes/workflows";
+    workflows = {
+      url = "path:./flakes/workflows";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    personal.url = "path:./flakes/personal";
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -34,6 +38,7 @@
       sway,
       headless,
       workflows,
+      personal,
       home-manager,
       lanzaboote,
       ...
@@ -104,47 +109,35 @@
         imports = [ ./modules/home.nix ];
         nixpkgs.overlays = overlays;
       };
-      nixosModules.profiles =
-        builtins.listToAttrs (
-          map
-            (file: {
-              name = nixpkgs.lib.removeSuffix ".nix" file;
-              value = ./profiles + "/${file}";
-            })
-            (
-              builtins.filter (name: nixpkgs.lib.hasSuffix ".nix" name) (
-                builtins.attrNames (builtins.readDir ./profiles)
-              )
-            )
-        )
-        // {
-          headless = headless.nixosModules.default;
-          devbox = headless.nixosModules.devbox;
-          hypervisor = headless.nixosModules.hypervisor;
-          ssh = headless.nixosModules.ssh;
-          resilio = headless.nixosModules.resilio;
-          work = grafana-labs.nixosModules.work-profile;
+      nixosModules.profiles = {
+        headless = headless.nixosModules.default;
+        devbox = headless.nixosModules.devbox;
+        hypervisor = headless.nixosModules.hypervisor;
+        ssh = headless.nixosModules.ssh;
+        resilio = headless.nixosModules.resilio;
+        work = grafana-labs.nixosModules.work-profile;
+        personal = personal.nixosModules.default;
+        gaming = workflows.nixosModules.gaming;
+        workflows = {
+          default = workflows.nixosModules.default;
+          dev = workflows.nixosModules.dev;
+          radio = workflows.nixosModules.radio;
+          video = workflows.nixosModules.video;
+          music = workflows.nixosModules.music;
+          photo = workflows.nixosModules.photo;
           gaming = workflows.nixosModules.gaming;
-          workflows = {
-            default = workflows.nixosModules.default;
-            dev = workflows.nixosModules.dev;
-            radio = workflows.nixosModules.radio;
-            video = workflows.nixosModules.video;
-            music = workflows.nixosModules.music;
-            photo = workflows.nixosModules.photo;
-            gaming = workflows.nixosModules.gaming;
-          };
-          desktops = {
-            cosmic = ./flakes/cosmic/profile.nix;
-            gnome = gnome.homeManagerModules.profile;
-            kde = kde.homeManagerModules.profile;
-            sway = sway.homeManagerModules.profile;
-          };
+        };
+        desktops = {
           cosmic = ./flakes/cosmic/profile.nix;
           gnome = gnome.homeManagerModules.profile;
           kde = kde.homeManagerModules.profile;
           sway = sway.homeManagerModules.profile;
         };
+        cosmic = ./flakes/cosmic/profile.nix;
+        gnome = gnome.homeManagerModules.profile;
+        kde = kde.homeManagerModules.profile;
+        sway = sway.homeManagerModules.profile;
+      };
       formatter = eachSystem (system: nixpkgs.legacyPackages.${system}.nixfmt);
       checks = eachSystem (
         system:
@@ -224,7 +217,7 @@
                 workflows.homeManagerModules.video
                 workflows.homeManagerModules.music
                 workflows.homeManagerModules.photo
-                ./profiles/personal.nix
+                personal.homeManagerModules.default
                 ./flakes/cosmic/profile.nix
               ];
             };

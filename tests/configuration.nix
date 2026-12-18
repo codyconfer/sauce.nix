@@ -235,7 +235,7 @@ assert !(builtins.hasAttr "sauce-flatpaks" server.config.systemd.user.services);
 assert !(builtins.elem pkgs.vlc server.config.home.packages);
 assert builtins.elem pkgs.ffmpeg server.config.home.packages;
 pkgs.runCommand "sauce-configuration-tests" { } ''
-  init=${lib.getExe (import ../packages/photogimp.nix { inherit pkgs; })}
+  init=${lib.getExe (import ../flakes/workflows/packages/photogimp.nix { inherit pkgs; })}
   target="$TMPDIR/GIMP/3.2"
   mkdir -p "$target"
   echo original > "$target/gimprc"

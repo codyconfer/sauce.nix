@@ -256,6 +256,17 @@
         "type": "github"
       }
     },
+    "personal": {
+      "locked": {
+        "path": "./flakes/personal",
+        "type": "path"
+      },
+      "original": {
+        "path": "./flakes/personal",
+        "type": "path"
+      },
+      "parent": []
+    },
     "pre-commit-hooks-nix": {
       "inputs": {
         "flake-compat": [
@@ -293,6 +304,7 @@
         "lanzaboote": "lanzaboote",
         "nixpkgs": "nixpkgs",
         "nixpkgs-stable": "nixpkgs-stable_2",
+        "personal": "personal",
         "sway": "sway",
         "workflows": "workflows"
       }
@@ -330,6 +342,11 @@
       "parent": []
     },
     "workflows": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
       "locked": {
         "path": "./flakes/workflows",
         "type": "path"
