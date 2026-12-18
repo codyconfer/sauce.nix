@@ -62,7 +62,7 @@ sauce.nixosModules.vanir
 
 Keep `./configuration.nix` in the module list, along with its hardware import, storage, bootloader, account authentication, and `system.stateVersion`. Remove any conflicting preference settings from that local file, such as an old `networking.hostName = "nixos"`. Vanir sets the hostname to `vanir` and the timezone to Denver.
 
-Vanir enables headless SSH and devbox capabilities. Before switching, provision SSH keys and code-server credentials as described below. SSH password authentication is disabled.
+Vanir enables headless SSH but not devbox. Before switching, provision any additional SSH keys you need as described below. SSH password authentication is disabled.
 
 ### Odin selections
 
@@ -74,7 +74,7 @@ Odin also uses Vanir's `/srv/sync` and `/srv/sync/downloads` directories and aut
 
 Before switching, create `/var/lib/sauce/secrets/resilio-webui.env`, owned by root with mode 0600. It must contain `RESILIO_WEBUI_LOGIN` and `RESILIO_WEBUI_PASSWORD_HASH` with a Resilio-compatible hash. The service will not start if the file or either value is missing. Keep these credentials out of Nix.
 
-Odin's code-server environment file uses the persistent `/var/lib/sauce/secrets/code-server.env`, matching Vanir. Provision it with the format and permissions described below, not under `/run/secrets`.
+Odin's code-server environment file uses the persistent `/var/lib/sauce/secrets/code-server.env`. Provision it with the format and permissions described below, not under `/run/secrets`.
 
 The `headless/ssh` and `headless/devbox` profiles are separate. The first enables SSH; the second enables code-server and its Caddy proxy. Both are restricted to Tailscale. Before switching, provision Tailscale, SSH keys, and code-server credentials as described below. Keep storage, bootloader, authentication, and installed state versions local, as with Vanir.
 
@@ -88,7 +88,7 @@ Adjust the hardware selections locally if Tyr differs from this baseline. As wit
 
 ## Home Manager
 
-Standalone Home Manager users can import `sauce.homeManagerModules.default` and selected profiles from `sauce.nixosModules.profiles` in their own Home Manager flake. Set `home.username`, `home.homeDirectory`, and `home.stateVersion` locally. Back up any conflicting files before activation. Standalone Home Manager manages user files and packages; system services and hardware remain the host OS's responsibility.
+Standalone Home Manager users can import `sauce.homeManagerModules.default` and compatible profiles in their own Home Manager flake. For Sway, use `sauce.homeManagerModules.profiles.sway`, not `sauce.nixosModules.profiles.sway`, and enable Sauce with `sauce.enable = true`. Set `home.username`, `home.homeDirectory`, and `home.stateVersion` locally. Back up any conflicting files before activation. Standalone Home Manager manages user files and packages; system services and hardware remain the host OS's responsibility.
 
 ## Desktop and selections
 
@@ -160,7 +160,7 @@ These settings are per-account and must be enabled interactively; Nix does not m
 
 The `headless/ssh` profile enables SSH access only. The `headless/devbox` profile independently enables Firewalld and Caddy-proxied browser-based code-server. Firewalld drops inbound traffic by default and permits only the selected services on `tailscale0`. Configure Tailscale ACLs too. Caddy binds to the resolved Tailscale IPv4 address and proxies to code-server on loopback.
 
-Code-server requires a password supplied through a runtime environment file. SSH accepts keys only; root login and keyboard-interactive authentication are disabled. JetBrains Gateway starts its backend over SSH. VS Code Tunnel is omitted because its Microsoft relay is not restricted to the tailnet.
+Code-server requires a password supplied through a runtime environment file. It runs as the unprivileged `sauce-code-server` system account with a private home at `/var/lib/sauce-code-server`. The login user's home is not available to the service. For existing setups, migrate only the projects or settings you want the service to access into its new home and give the service account ownership of those copies; do not add it to privileged groups. SSH accepts keys only; root login and keyboard-interactive authentication are disabled. JetBrains Gateway starts its backend over SSH. VS Code Tunnel is omitted because its Microsoft relay is not restricted to the tailnet.
 
 Devbox machines with `"lmstudio"` in `sauce.guiApps` also expose `http://<tailscale-ip>:1234` through Caddy. It forwards all API paths, including `/v1` and `/api/v1`, to `127.0.0.1:1234` with streaming enabled. Start LM Studio's local server on port 1234 and leave **Serve on Local Network** disabled so it listens only on loopback. Caddy does not start LM Studio or add API authentication. Restrict port 1234 with Tailscale ACLs and enable LM Studio API authentication if needed.
 
@@ -183,7 +183,7 @@ sudo install -d -m 0755 /etc/ssh/sauce-authorized-keys
 sudo install -m 0644 /path/to/your-key.pub /etc/ssh/sauce-authorized-keys/codyconfer
 ```
 
-The login user must be able to read the directory and public key, but only root may write to them. Change `sauce.system.ssh.authorizedKeysFile` to move this runtime location (`%u` expands to the login name). Existing `~/.ssh/authorized_keys` and declarative NixOS public keys continue to work. Keep console access until you have tested SSH.
+The login user must be able to read the directory and public key, but only root may write to them. Change `sauce.system.ssh.authorizedKeysFile` to move this runtime location (`%u` expands to the login name). Existing `~/.ssh/authorized_keys` and declarative NixOS public keys continue to work. The reusable SSH profile grants no keys; the committed Odin and Vanir modules explicitly retain their existing keys. On other hosts that relied on the old defaults, provision a replacement key before switching. Keep console access until you have tested SSH.
 
 Using your secret manager, provision `/run/secrets/sauce-code-server.env` with mode `0600` and root ownership. Set `HASHED_PASSWORD` to a code-server-compatible Argon2 hash, preferably, or set `PASSWORD` to a strong password. Use systemd EnvironmentFile syntax and set only one of them. The file is required; an empty file causes the service to fail closed. Set `sauce.system.devbox.codeServerEnvironmentFile` to use another path.
 

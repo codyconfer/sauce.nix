@@ -4,6 +4,9 @@
   pkgs,
   ...
 }:
+let
+  sshKeys = import ./ssh-keys.nix;
+in
 {
   imports = [
     ../flakes/sway/profile.nix
@@ -25,6 +28,10 @@
   networking.hostName = lib.mkForce "vanir";
   sauce.enable = true;
   sauce.machineRole = "workstation";
+  users.users.${config.sauce.system.user}.openssh.authorizedKeys.keys = [
+    sshKeys.odin
+    sshKeys.vanir
+  ];
   networking.firewall.enable = true;
   services.firewalld.zones = {
     resilio-lan = {

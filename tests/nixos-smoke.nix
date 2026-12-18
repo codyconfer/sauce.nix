@@ -27,6 +27,7 @@ pkgs.testers.runNixOSTest {
       pkgs.curl
       pkgs.iproute2
       pkgs.netcat-openbsd
+      pkgs.util-linux
     ];
     virtualisation.memorySize = 2048;
     # Simulate an enrolled tailnet interface using a network namespace. The real
@@ -65,6 +66,12 @@ pkgs.testers.runNixOSTest {
         machine.succeed("printf 'PASSWORD=test-password\\n' > /run/secrets/sauce-code-server.env")
         machine.succeed("systemctl reset-failed code-server.service; systemctl start code-server.service")
         machine.wait_for_open_port(8080)
+
+    with subtest("Code-server has a private home and a separate identity"):
+        machine.succeed("test \"$(stat -c '%U:%G %a' /var/lib/sauce-code-server)\" = 'sauce-code-server:sauce-code-server 700'")
+        machine.succeed("test \"$(id -Gn sauce-code-server)\" = sauce-code-server")
+        machine.succeed("install -m 0644 /dev/null /home/tester/code-server-isolation-fixture")
+        machine.succeed("pid=$(systemctl show -p MainPID --value code-server.service); test \"$(stat -c %U /proc/$pid)\" = sauce-code-server; nsenter -t \"$pid\" -m -- test ! -e /home/tester/code-server-isolation-fixture")
 
     with subtest("Only the simulated tailnet can reach SSH and devbox services"):
         for namespace, interface, host, peer in [

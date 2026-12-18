@@ -6,6 +6,7 @@
 }:
 let
   strataKeyFile = "/var/lib/sauce/secrets/strata-api-key";
+  sshKeys = import ./ssh-keys.nix;
 in
 {
   imports = [
@@ -28,6 +29,10 @@ in
   # Disk layout, bootloader, and installation state belong in /etc/nixos.
   networking.hostName = lib.mkForce "odin";
   sauce.enable = true;
+  users.users.${config.sauce.system.user}.openssh.authorizedKeys.keys = [
+    sshKeys.odin
+    sshKeys.vanir
+  ];
   # Route Strata inference through the existing Tailscale-only Caddy listener.
   # Docker publishes the inference listener on loopback only.
   services.caddy.virtualHosts.":80".extraConfig = lib.mkForce ''

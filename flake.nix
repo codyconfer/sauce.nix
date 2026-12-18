@@ -113,6 +113,7 @@
         imports = [ ./modules/home.nix ];
         nixpkgs.overlays = overlays;
       };
+      homeManagerModules.profiles.sway = sway.homeManagerModules.profile;
       nixosModules.profiles = {
         headless = headless.nixosModules.default;
         devbox = headless.nixosModules.devbox;
@@ -135,12 +136,12 @@
           cosmic = ./flakes/cosmic/profile.nix;
           gnome = gnome.homeManagerModules.profile;
           kde = kde.homeManagerModules.profile;
-          sway = sway.homeManagerModules.profile;
+          sway = sway.nixosModules.profile;
         };
         cosmic = ./flakes/cosmic/profile.nix;
         gnome = gnome.homeManagerModules.profile;
         kde = kde.homeManagerModules.profile;
-        sway = sway.homeManagerModules.profile;
+        sway = sway.nixosModules.profile;
       };
       formatter = eachSystem (system: nixpkgs.legacyPackages.${system}.nixfmt);
       checks = eachSystem (
@@ -188,6 +189,10 @@
           nixos-configuration = import ./tests/nixos-configuration.nix {
             inherit pkgs mkSystem;
             tyrModule = self.nixosModules.tyr;
+            swayProfiles = [
+              self.nixosModules.profiles.sway
+              self.nixosModules.profiles.desktops.sway
+            ];
           };
           nixos-smoke = import ./tests/nixos-smoke.nix {
             inherit pkgs;
@@ -195,7 +200,7 @@
           };
           workstation =
             (workstation [
-              sway.homeManagerModules.profile
+              self.homeManagerModules.profiles.sway
               kde.homeManagerModules.profile
               ./flakes/cosmic/profile.nix
               gnome.homeManagerModules.profile
@@ -209,7 +214,7 @@
               ./flakes/cosmic/profile.nix
             ];
             workstation = workstation [
-              sway.homeManagerModules.profile
+              self.homeManagerModules.profiles.sway
               kde.homeManagerModules.profile
               ./flakes/cosmic/profile.nix
               gnome.homeManagerModules.profile

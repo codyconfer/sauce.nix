@@ -7,6 +7,8 @@
 let
   cfg = config.sauce;
   sys = cfg.system;
+  codeServerUser = "sauce-code-server";
+  codeServerHome = "/var/lib/${codeServerUser}";
 in
 {
   config = lib.mkIf (cfg.enable && (cfg.ssh.enable || cfg.devbox.enable)) {
@@ -112,16 +114,30 @@ in
       requires = [ "sauce-caddy-tailscale-address.service" ];
       after = [ "sauce-caddy-tailscale-address.service" ];
     };
+    users.groups.${codeServerUser} = lib.mkIf cfg.devbox.enable { };
+    users.users.${codeServerUser} = lib.mkIf cfg.devbox.enable {
+      isSystemUser = true;
+      group = codeServerUser;
+      home = codeServerHome;
+    };
     services.code-server = lib.mkIf cfg.devbox.enable {
       enable = true;
-      user = sys.user;
-      group = "users";
+      user = codeServerUser;
+      group = codeServerUser;
       host = "127.0.0.1";
       port = 8080;
       auth = "password";
     };
     systemd.services.code-server = lib.mkIf cfg.devbox.enable {
-      serviceConfig.EnvironmentFile = sys.devbox.codeServerEnvironmentFile;
+      serviceConfig = {
+        EnvironmentFile = sys.devbox.codeServerEnvironmentFile;
+        StateDirectory = codeServerUser;
+        StateDirectoryMode = "0700";
+        WorkingDirectory = codeServerHome;
+        NoNewPrivileges = true;
+        ProtectHome = true;
+        InaccessiblePaths = [ "-${sys.homeDirectory}" ];
+      };
       preStart = ''
         if [ -z "''${HASHED_PASSWORD:-}" ] && [ -z "''${PASSWORD:-}" ]; then
           echo "Provision HASHED_PASSWORD or PASSWORD in the configured runtime EnvironmentFile" >&2

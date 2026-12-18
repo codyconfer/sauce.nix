@@ -2,6 +2,7 @@
   pkgs,
   mkSystem,
   tyrModule,
+  swayProfiles,
 }:
 let
   inherit (pkgs) lib;
@@ -30,6 +31,18 @@ let
   serverSsh = evaluate [
     ../flakes/headless/default.nix
     ../flakes/headless/ssh.nix
+  ];
+  swaySystems = map (
+    profile:
+    evaluate [
+      profile
+      { sauce.enable = true; }
+    ]
+  ) swayProfiles;
+  sshKeys = import ../machines/ssh-keys.nix;
+  hostKeys = [
+    sshKeys.odin
+    sshKeys.vanir
   ];
   plasma = evaluate [
     ../flakes/kde/profile.nix
@@ -91,13 +104,24 @@ let
     '';
   assertDevbox =
     c:
+    let
+      service = c.systemd.services.code-server.serviceConfig;
+      account = c.users.users.${service.User};
+    in
     assert c.services.caddy.enable;
     assert c.services.code-server.enable;
     assert c.services.code-server.auth == "password";
     assert c.services.code-server.host == "127.0.0.1";
-    assert
-      c.systemd.services.code-server.serviceConfig.EnvironmentFile
-      == c.sauce.system.devbox.codeServerEnvironmentFile;
+    assert service.EnvironmentFile == c.sauce.system.devbox.codeServerEnvironmentFile;
+    assert service.User != c.sauce.system.user;
+    assert service.Group == service.User;
+    assert account.isSystemUser;
+    assert account.extraGroups == [ ];
+    assert account.home == "/var/lib/${service.StateDirectory}";
+    assert service.StateDirectoryMode == "0700";
+    assert service.ProtectHome;
+    assert service.NoNewPrivileges;
+    assert lib.elem "-${c.sauce.system.homeDirectory}" service.InaccessiblePaths;
     true;
 in
 assert workstation.nixpkgs.config.allowUnfree;
@@ -405,6 +429,10 @@ assert lib.all (name: lib.elem name tyr.sauce.flatpaks) [
   "zoom"
 ];
 assert assertSsh serverSsh;
+assert serverSsh.users.users.tester.openssh.authorizedKeys.keys == [ ];
+assert workstation.users.users.tester.openssh.authorizedKeys.keys == hostKeys;
+assert odin.users.users.tester.openssh.authorizedKeys.keys == hostKeys;
+assert lib.all (c: c.programs.sway.enable && c.programs.uwsm.enable) swaySystems;
 assert !serverSsh.services.caddy.enable;
 assert !serverSsh.services.code-server.enable;
 assert
