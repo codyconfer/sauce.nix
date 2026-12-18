@@ -37,6 +37,7 @@
     tailscale = true;
     nvidia = true;
     clamav.daemon = true;
+    plymouthTheme = "grafana";
   };
 
   services.fail2ban.enable = true;

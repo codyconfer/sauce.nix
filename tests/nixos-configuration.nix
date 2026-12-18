@@ -373,6 +373,9 @@ assert lib.all (name: lib.elem name (map lib.getName tyr.hardware.graphics.extra
   "vpl-gpu-rt"
 ];
 assert tyr.sauce.system.tailscale;
+assert tyr.boot.plymouth.theme == "grafana";
+assert tyr.sauce.pi.extensions == workstation.sauce.pi.extensions;
+assert lib.elem "sauce-pi-extensions" (map lib.getName tyr.home-manager.users.tester.home.packages);
 assert !tyr.services.openssh.enable;
 assert !tyr.services.caddy.enable;
 assert !tyr.services.code-server.enable;
