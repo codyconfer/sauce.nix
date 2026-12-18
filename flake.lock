@@ -293,7 +293,8 @@
         "lanzaboote": "lanzaboote",
         "nixpkgs": "nixpkgs",
         "nixpkgs-stable": "nixpkgs-stable_2",
-        "sway": "sway"
+        "sway": "sway",
+        "workflows": "workflows"
       }
     },
     "rust-overlay": {
@@ -324,6 +325,17 @@
       },
       "original": {
         "path": "./flakes/sway",
+        "type": "path"
+      },
+      "parent": []
+    },
+    "workflows": {
+      "locked": {
+        "path": "./flakes/workflows",
+        "type": "path"
+      },
+      "original": {
+        "path": "./flakes/workflows",
         "type": "path"
       },
       "parent": []

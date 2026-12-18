@@ -12,6 +12,7 @@
     kde.url = "path:./flakes/kde";
     sway.url = "path:./flakes/sway";
     headless.url = "path:./flakes/headless";
+    workflows.url = "path:./flakes/workflows";
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -32,6 +33,7 @@
       kde,
       sway,
       headless,
+      workflows,
       home-manager,
       lanzaboote,
       ...
@@ -122,16 +124,15 @@
           ssh = headless.nixosModules.ssh;
           resilio = headless.nixosModules.resilio;
           work = ./profiles/work.nix;
-          gaming = ./profiles/workflows/gaming.nix;
+          gaming = workflows.nixosModules.gaming;
           workflows = {
-            default = ./profiles/workflows/default.nix;
-            dev = ./profiles/workflows/dev.nix;
-            radio = ./profiles/workflows/radio.nix;
-            video = ./profiles/workflows/video.nix;
-            music = ./profiles/workflows/music.nix;
-            photo = ./profiles/workflows/photo.nix;
-            gaming = ./profiles/workflows/gaming.nix;
-            remote-vnc = headless.homeManagerModules.remote-vnc;
+            default = workflows.nixosModules.default;
+            dev = workflows.nixosModules.dev;
+            radio = workflows.nixosModules.radio;
+            video = workflows.nixosModules.video;
+            music = workflows.nixosModules.music;
+            photo = workflows.nixosModules.photo;
+            gaming = workflows.nixosModules.gaming;
           };
           desktops = {
             cosmic = ./flakes/cosmic/profile.nix;
@@ -186,12 +187,12 @@
             (home {
               imports = [
                 workstationDefaults
-                ./profiles/workflows/default.nix
-                ./profiles/workflows/dev.nix
-                ./profiles/workflows/radio.nix
-                ./profiles/workflows/video.nix
-                ./profiles/workflows/music.nix
-                ./profiles/workflows/photo.nix
+                workflows.homeManagerModules.default
+                workflows.homeManagerModules.dev
+                workflows.homeManagerModules.radio
+                workflows.homeManagerModules.video
+                workflows.homeManagerModules.music
+                workflows.homeManagerModules.photo
                 sway.homeManagerModules.profile
                 kde.homeManagerModules.profile
                 ./flakes/cosmic/profile.nix
@@ -203,12 +204,12 @@
             (home {
               imports = [
                 workstationDefaults
-                ./profiles/workflows/default.nix
-                ./profiles/workflows/dev.nix
-                ./profiles/workflows/radio.nix
-                ./profiles/workflows/video.nix
-                ./profiles/workflows/music.nix
-                ./profiles/workflows/photo.nix
+                workflows.homeManagerModules.default
+                workflows.homeManagerModules.dev
+                workflows.homeManagerModules.radio
+                workflows.homeManagerModules.video
+                workflows.homeManagerModules.music
+                workflows.homeManagerModules.photo
                 gnome.homeManagerModules.profile
               ];
             }).activationPackage;
@@ -217,12 +218,12 @@
             personal = home {
               imports = [
                 workstationDefaults
-                ./profiles/workflows/default.nix
-                ./profiles/workflows/dev.nix
-                ./profiles/workflows/radio.nix
-                ./profiles/workflows/video.nix
-                ./profiles/workflows/music.nix
-                ./profiles/workflows/photo.nix
+                workflows.homeManagerModules.default
+                workflows.homeManagerModules.dev
+                workflows.homeManagerModules.radio
+                workflows.homeManagerModules.video
+                workflows.homeManagerModules.music
+                workflows.homeManagerModules.photo
                 ./profiles/personal.nix
                 ./flakes/cosmic/profile.nix
               ];
@@ -230,12 +231,12 @@
             workstation = home {
               imports = [
                 workstationDefaults
-                ./profiles/workflows/default.nix
-                ./profiles/workflows/dev.nix
-                ./profiles/workflows/radio.nix
-                ./profiles/workflows/video.nix
-                ./profiles/workflows/music.nix
-                ./profiles/workflows/photo.nix
+                workflows.homeManagerModules.default
+                workflows.homeManagerModules.dev
+                workflows.homeManagerModules.radio
+                workflows.homeManagerModules.video
+                workflows.homeManagerModules.music
+                workflows.homeManagerModules.photo
                 sway.homeManagerModules.profile
                 kde.homeManagerModules.profile
                 ./flakes/cosmic/profile.nix

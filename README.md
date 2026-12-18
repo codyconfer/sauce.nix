@@ -110,7 +110,9 @@ The `headless.remote-vnc` profile adds WayVNC for serving VNC from wlroots-based
 
 NixOS workstations default to the NixOS Plymouth theme; other roles default to no theme. When Plymouth is enabled, `sauce.system.plymouthScale` sets the device scale in both the initrd and installed system. It defaults to `1`; Vanir sets it to `2`. Rebuild NixOS and reboot to see the new scale at startup.
 
-Add capability profiles only when you need them. Tailscale defaults on for `headless/ssh` and `headless/devbox`. Resilio Sync is opt-in via `sauce.nixosModules.profiles.resilio`. Odin and Vanir already include it and keep their authenticated Web UIs; the profile by itself does not enable the Web UI.
+Workflow profiles live in the standalone `flakes/workflows` flake. The root flake re-exports them under `sauce.nixosModules.profiles.workflows`.
+
+Add capability profiles only when you need them. Tailscale defaults on for `headless/ssh` and `headless/devbox`. Resilio Sync is opt-in via `sauce.nixosModules.profiles.resilio`. Odin and Vanir already include it and keep their authenticated Web UIs; the profile by itself enables the Web UI.
 
 The `personal` profile configures Signal's Flatpak to store its local database key in the keyring with `SIGNAL_PASSWORD_STORE=gnome-libsecret`, using a per-app user override. COSMIC and GNOME on NixOS already enable GNOME Keyring. Other setups need an unlocked Secret Service provider.
 

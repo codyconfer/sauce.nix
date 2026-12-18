@@ -13,13 +13,13 @@ in
     ../flakes/cosmic/profile.nix
     ../flakes/headless/devbox.nix
     ../flakes/headless/ssh.nix
-    ../profiles/workflows/default.nix
-    ../profiles/workflows/dev.nix
-    ../profiles/workflows/radio.nix
-    ../profiles/workflows/video.nix
-    ../profiles/workflows/music.nix
-    ../profiles/workflows/photo.nix
-    ../profiles/workflows/gaming.nix
+    ../flakes/workflows/default.nix
+    ../flakes/workflows/dev.nix
+    ../flakes/workflows/radio.nix
+    ../flakes/workflows/video.nix
+    ../flakes/workflows/music.nix
+    ../flakes/workflows/photo.nix
+    ../flakes/workflows/gaming.nix
     ../profiles/personal.nix
     ../flakes/headless/resilio.nix
   ];
