@@ -2,13 +2,15 @@
   config,
   lib,
   pkgs,
+  options,
   ...
 }:
 let
-  cfg = config.sauce;
-  desktop = cfg.machineRole != "server";
-  has = name: builtins.elem name cfg.tools;
-  enabled = cfg.enable && has "nvim";
+  integrated = options ? sauce.tools;
+  cfg = config.sauce or { };
+  desktop = (cfg.machineRole or null) != "server";
+  has = name: builtins.elem name (cfg.tools or [ ]);
+  enabled = !integrated || (cfg.enable && has "nvim");
   logHighlight = pkgs.vimUtils.buildVimPlugin {
     pname = "log-highlight.nvim";
     version = "2026-10-29";
@@ -36,14 +38,14 @@ let
   ++ lib.optional (has "nvm") "ts_ls"
   ++ lib.optional (has "dotnet") "omnisharp"
   ++ lib.optional (has "rustup") "rust_analyzer"
-  ++ lib.optional (desktop && builtins.elem "docker" cfg.guiApps) "dockerls";
+  ++ lib.optional (desktop && builtins.elem "docker" (cfg.guiApps or [ ])) "dockerls";
 in
 {
   config = lib.mkIf enabled {
     programs.neovim = {
       enable = true;
-      package = cfg.packageOverrides.nvim or pkgs.neovim-unwrapped;
-      defaultEditor = true;
+      package = lib.mkDefault (cfg.packageOverrides.nvim or pkgs.neovim-unwrapped);
+      defaultEditor = lib.mkDefault true;
       withPython3 = true;
       withNodeJs = true;
       withRuby = false;
@@ -67,7 +69,8 @@ in
         ++ lib.optionals (has "nvm") [ typescript-language-server ]
         ++ lib.optionals (has "dotnet") [ omnisharp-roslyn ]
         ++ lib.optionals (has "rustup") [ rust-analyzer ]
-        ++ lib.optionals (desktop && builtins.elem "docker" cfg.guiApps) [
+        ++ lib.optional (!integrated) git
+        ++ lib.optionals (desktop && builtins.elem "docker" (cfg.guiApps or [ ])) [
           dockerfile-language-server
         ];
       plugins = with pkgs.vimPlugins; [

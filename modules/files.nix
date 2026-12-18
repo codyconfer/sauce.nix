@@ -9,20 +9,20 @@ let
   desktop = cfg.enable && cfg.machineRole != "server";
   sway = desktop && builtins.elem "sway" cfg.desktopEnvironments;
   source = ../dotfiles/config;
+  swaySource = ../flakes/sway/dotfiles/config;
   directories =
-    names:
+    root: names:
     lib.genAttrs names (name: {
-      source = source + "/${name}";
+      source = root + "/${name}";
       recursive = true;
     });
-  power = pkgs.writeShellScriptBin "sauce-power" (builtins.readFile ../dotfiles/bin/sauce-power);
 in
 {
   config = lib.mkIf cfg.enable (
     lib.mkMerge [
       {
         xdg.enable = true;
-        xdg.configFile = lib.optionalAttrs (builtins.elem "tmux" cfg.tools) (directories [ "tmux" ]);
+        xdg.configFile = lib.optionalAttrs (builtins.elem "tmux" cfg.tools) (directories source [ "tmux" ]);
       }
       (lib.mkIf desktop {
         home.packages = with pkgs; [
@@ -61,8 +61,8 @@ in
           font-awesome
         ];
         xdg.configFile =
-          lib.optionalAttrs (builtins.elem "alacritty" cfg.guiApps) (directories [ "alacritty" ])
-          // lib.optionalAttrs (builtins.elem "mpv" cfg.media || sway) (directories [ "mpv" ]);
+          lib.optionalAttrs (builtins.elem "alacritty" cfg.guiApps) (directories swaySource [ "alacritty" ])
+          // lib.optionalAttrs (builtins.elem "mpv" cfg.media || sway) (directories swaySource [ "mpv" ]);
       })
       (lib.mkIf (builtins.elem "zed" cfg.guiApps) {
         home.packages = [
@@ -82,14 +82,6 @@ in
       (lib.mkIf (builtins.elem "cosmic" cfg.desktopEnvironments) {
         xdg.configFile."cosmic/com.system76.CosmicSettings.Shortcuts/v1/custom".source =
           ../flakes/cosmic/dotfiles/config-cosmic/com.system76.CosmicSettings.Shortcuts/v1/custom;
-        xdg.configFile."autostart/sauce-power.desktop".text = ''
-          [Desktop Entry]
-          Type=Application
-          Name=Sauce power management
-          Exec=${power}/bin/sauce-power daemon
-          OnlyShowIn=Cosmic;
-          X-GNOME-Autostart-enabled=true
-        '';
       })
     ]
   );

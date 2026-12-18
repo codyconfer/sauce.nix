@@ -8,6 +8,7 @@ pkgs.testers.runNixOSTest {
       ../flakes/headless/default.nix
       ../flakes/headless/devbox.nix
       ../flakes/headless/ssh.nix
+      ../flakes/headless/resilio-webui.nix
     ];
     system.stateVersion = "25.11";
     sauce.system = {
@@ -50,6 +51,18 @@ pkgs.testers.runNixOSTest {
     };
     systemd.services.caddy.wantedBy = lib.mkForce [ ];
     systemd.services.code-server.wantedBy = lib.mkForce [ ];
+    systemd.services.resilio.wantedBy = lib.mkForce [ ];
+    # Exercise the real launcher and firewall without starting the proprietary daemon.
+    services.resilio.package = pkgs.writeShellScriptBin "rslsync" ''
+      set -eu
+      test "$1" = --nodaemon
+      test "$2" = --config
+      test "$(umask)" = 0002
+      test "$(${pkgs.coreutils}/bin/stat -c '%U:%G %a' "$3")" = 'rslsync:rslsync 400'
+      test -z "''${RESILIO_WEBUI_PASSWORD_HASH+x}"
+      ${pkgs.jq}/bin/jq -e '.webui | .listen == "0.0.0.0:9000" and .login == "tester" and .password_hash == "fixture-hash"' "$3" >/dev/null
+      exec ${pkgs.python3}/bin/python -m http.server 9000 --bind 0.0.0.0 --directory ${pkgs.emptyDirectory}
+    '';
   };
   testScript = ''
     start_all()
@@ -73,7 +86,14 @@ pkgs.testers.runNixOSTest {
         machine.succeed("install -m 0644 /dev/null /home/tester/code-server-isolation-fixture")
         machine.succeed("pid=$(systemctl show -p MainPID --value code-server.service); test \"$(stat -c %U /proc/$pid)\" = sauce-code-server; nsenter -t \"$pid\" -m -- test ! -e /home/tester/code-server-isolation-fixture")
 
-    with subtest("Only the simulated tailnet can reach SSH and devbox services"):
+    with subtest("Resilio receives a private authenticated runtime config"):
+        machine.succeed("install -d -m 0700 /var/lib/sauce/secrets; install -m 0600 /dev/null /var/lib/sauce/secrets/resilio-webui.env")
+        machine.succeed("printf 'RESILIO_WEBUI_LOGIN=tester\\nRESILIO_WEBUI_PASSWORD_HASH=fixture-hash\\n' > /var/lib/sauce/secrets/resilio-webui.env")
+        machine.succeed("systemctl start resilio.service")
+        machine.wait_for_open_port(9000)
+        machine.succeed("test -z \"$(find /run/rslsync -name 'config.authenticated.*' -print)\"")
+
+    with subtest("Only the simulated tailnet can reach SSH, devbox, and Resilio"):
         for namespace, interface, host, peer in [
             ("tailnet", "tailscale0", "100.64.0.1", "100.64.0.2"),
             ("untrusted", "lan0", "192.0.2.1", "192.0.2.2"),
@@ -85,7 +105,7 @@ pkgs.testers.runNixOSTest {
         machine.succeed("firewall-cmd --reload; systemctl start caddy.service")
         machine.wait_for_open_port(80, addr="100.64.0.1")
         machine.wait_for_open_port(1234, addr="100.64.0.1")
-        for port in [22, 80, 1234]:
+        for port in [22, 80, 1234, 9000]:
             machine.succeed(f"ip netns exec tailnet nc -z -w 3 100.64.0.1 {port}")
             machine.fail(f"ip netns exec untrusted nc -z -w 3 192.0.2.1 {port}")
         machine.fail("ip netns exec tailnet nc -z -w 3 100.64.0.1 8080")

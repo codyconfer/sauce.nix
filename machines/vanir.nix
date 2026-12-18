@@ -21,7 +21,7 @@ in
     ../flakes/workflows/photo.nix
     ../flakes/workflows/gaming.nix
     ../flakes/personal/default.nix
-    ../flakes/headless/resilio.nix
+    ../flakes/headless/resilio-webui.nix
   ];
 
   # Disk layout, bootloader, and installation state belong in /etc/nixos.
@@ -33,48 +33,6 @@ in
     sshKeys.vanir
   ];
   networking.firewall.enable = true;
-  services.firewalld.zones = {
-    resilio-lan = {
-      target = "DROP";
-      interfaces = [ "wlp0s20f3" ];
-      ports = [
-        {
-          port = 9000;
-          protocol = "tcp";
-        }
-      ];
-    };
-    tailscale.ports = [
-      {
-        port = 9000;
-        protocol = "tcp";
-      }
-    ];
-  };
-  services.resilio = {
-    enableWebUI = true;
-    httpListenAddr = "0.0.0.0";
-    httpListenPort = 9000;
-  };
-  systemd.services.resilio = {
-    serviceConfig = {
-      EnvironmentFile = "/var/lib/sauce/secrets/resilio-webui.env";
-      ExecStart = lib.mkForce (
-        let
-          start = pkgs.writeShellScriptBin "resilio-start-authenticated" ''
-            set -eu
-            : "''${RESILIO_WEBUI_LOGIN:?Set RESILIO_WEBUI_LOGIN in /var/lib/sauce/secrets/resilio-webui.env}"
-            : "''${RESILIO_WEBUI_PASSWORD_HASH:?Set RESILIO_WEBUI_PASSWORD_HASH in /var/lib/sauce/secrets/resilio-webui.env}"
-            config=/run/rslsync/config.json
-            ${pkgs.jq}/bin/jq '.webui.login = env.RESILIO_WEBUI_LOGIN | .webui.password_hash = env.RESILIO_WEBUI_PASSWORD_HASH | del(.webui.password, .webui.password_hash_unified)' "$config" > "$config.authenticated"
-            chmod 0400 "$config.authenticated"
-            exec ${config.services.resilio.package}/bin/rslsync --nodaemon --config "$config.authenticated"
-          '';
-        in
-        "${start}/bin/resilio-start-authenticated"
-      );
-    };
-  };
   time.timeZone = "America/Denver";
   i18n.defaultLocale = "en_US.UTF-8";
 

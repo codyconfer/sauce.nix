@@ -70,7 +70,7 @@ Use `sauce.nixosModules.odin` instead of `sauce.nixosModules.vanir` for Odin. `m
 
 Both machines enable Intel modesetting, the Intel VA-API media driver, and the oneVPL runtime. The shared module also enables non-free package support. Odin keeps Vanir's Intel KVM module; change it locally if the CPU is AMD. Keep GPU driver overrides and any PRIME bus IDs machine-local.
 
-Odin also uses Vanir's `/srv/sync` and `/srv/sync/downloads` directories and authenticated Resilio web UI on port 9000. Unlike Vanir, Odin does not assign a LAN firewall zone to Vanir's Wi-Fi interface, so the UI is accessible only through Tailscale. Add a machine-local LAN zone if you need LAN access.
+Odin and Vanir both use `/srv/sync` and `/srv/sync/downloads`. Their authenticated Resilio web UIs on port 9000 are reachable remotely only through Tailscale; use the host's tailnet address instead of its Wi-Fi or LAN address.
 
 Before switching, create `/var/lib/sauce/secrets/resilio-webui.env`, owned by root with mode 0600. It must contain `RESILIO_WEBUI_LOGIN` and `RESILIO_WEBUI_PASSWORD_HASH` with a Resilio-compatible hash. The service will not start if the file or either value is missing. Keep these credentials out of Nix.
 
@@ -90,9 +90,11 @@ Adjust the hardware selections locally if Tyr differs from this baseline. As wit
 
 Standalone Home Manager users can import `sauce.homeManagerModules.default` and compatible profiles in their own Home Manager flake. For Sway, use `sauce.homeManagerModules.profiles.sway`, not `sauce.nixosModules.profiles.sway`, and enable Sauce with `sauce.enable = true`. Set `home.username`, `home.homeDirectory`, and `home.stateVersion` locally. Back up any conflicting files before activation. Standalone Home Manager manages user files and packages; system services and hardware remain the host OS's responsibility.
 
+To use only the leaf modules, add flake inputs pointing at `flakes/editor` and `flakes/sway` (for example, `github:<owner>/<repo>?dir=flakes/editor`). Import `editor.homeManagerModules.default` for Neovim and `sway.homeManagerModules.profile` for Sway. Both work in plain Home Manager without the root Sauce module. The standalone Sway profile defaults to Alacritty; set `sauceSway.terminal = "foot"` to use Foot, or append local Sway settings with `sauceSway.extraConfig`. Start the session under UWSM; the host must provide the session registration, `swaylock` PAM configuration, and portal backends. Run `home-manager build` before switching.
+
 ## Desktop and selections
 
-The COSMIC profile enables the desktop and manages three custom shortcuts: Super+Enter opens a terminal, Super+Backspace closes the focused window, and Super+N minimizes it. Other desktop preferences are left alone. Sway-specific dotfiles and their Home Manager wiring live with `flakes/sway`; the root Home Manager module activates them when Sway is selected. The standalone `flakes/editor` flake contains the Neovim configuration and Home Manager module, which the root module includes when `sauce.tools` selects `nvim`.
+The COSMIC profile enables the desktop and manages three custom shortcuts: Super+Enter opens a terminal, Super+Backspace closes the focused window, and Super+N minimizes it. Locking and idle behavior are left to COSMIC's native session settings; the Sway power daemon does not run in COSMIC. Sway-specific dotfiles and their Home Manager wiring live with `flakes/sway`; the root Home Manager module activates them when Sway is selected. The standalone `flakes/editor` flake contains the Neovim configuration and Home Manager module, which the root module includes when `sauce.tools` selects `nvim`.
 
 For non-server roles that select COSMIC, Home Manager also installs the packages listed in `flakes/cosmic/applets.nix`. You can install that same selection separately with the [standalone COSMIC flake](flakes/cosmic/README.md). Neither changes panel layouts or enables applets automatically.
 
@@ -248,5 +250,5 @@ The port includes shell helpers, tmux, GPG-agent, Neovim, Waybar, Foot, Fuzzel, 
 - `nvm` loads pinned upstream nvm in Bash and Zsh, with Node versions stored in `~/.nvm`. After switching, open a new shell and run `nvm install --lts`. Previously installed fnm Node versions are not migrated. On NixOS, downloaded Node binaries rely on `sauce.system.nixLd` (enabled by default).
 - Flatpak selections install additively through `sauce-flatpaks`; removing a selection does not uninstall its app.
 - `sauce-pi-extensions` runs explicitly; activation does not fetch extensions. Pi MCP settings must contain no secrets.
-- ClamAV scans are report-only. Docker group membership is root-equivalent. Configure k3s before using it outside local testing.
+- ClamAV scans are report-only. Docker group membership is root-equivalent. Selecting the `k3s` tool installs the CLI only. Set `sauce.system.k3s.enable = true` to run the NixOS service, and configure `services.k3s` for your cluster.
 - Authentication, Tailscale enrollment, Resilio peers, and other runtime credentials are not automated. Nix store contents may be world-readable and are not a secret store; pushed files are public. Never put keys, tokens, passwords, or private identifiers in Nix options or committed dotfiles. Use runtime secret files or a secret manager.

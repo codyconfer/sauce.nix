@@ -111,8 +111,8 @@ in
     };
     k3s.enable = mkOption {
       type = types.bool;
-      default = builtins.elem "k3s" cfg.tools;
-      description = "Run a k3s server. Override services.k3s for cluster-specific settings.";
+      default = false;
+      description = "Run a k3s server independently of CLI selection in sauce.tools. Override services.k3s for cluster-specific settings.";
     };
   };
 }

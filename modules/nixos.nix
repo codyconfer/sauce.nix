@@ -144,7 +144,10 @@ in
           useGlobalPkgs = true;
           useUserPackages = true;
           users.${sys.user} = {
-            imports = [ ./home.nix ];
+            imports = [
+              ./home.nix
+              ../flakes/workflows/photogimp.nix
+            ];
             services.tailscale-systray = {
               enable = desktop && sys.tailscale;
               theme = "dark:nobg";

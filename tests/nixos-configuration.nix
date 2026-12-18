@@ -32,6 +32,10 @@ let
     ../flakes/headless/default.nix
     ../flakes/headless/ssh.nix
   ];
+  k3sServer = evaluate [
+    ../flakes/headless/default.nix
+    { sauce.system.k3s.enable = true; }
+  ];
   swaySystems = map (
     profile:
     evaluate [
@@ -212,7 +216,12 @@ assert lib.all (name: lib.elem name (map lib.getName workstation.hardware.graphi
 ];
 assert workstation.sauce.machineRole == "workstation";
 assert workstation.services.displayManager.defaultSession == "sway";
+assert lib.elem "k3s" workstation.sauce.tools;
+assert !workstation.services.k3s.enable;
+assert !(lib.elem "k3s" k3sServer.sauce.tools);
+assert k3sServer.services.k3s.enable;
 assert workstation.services.desktopManager.cosmic.enable;
+assert !(workstation.home-manager.users.tester.xdg.configFile ? "autostart/sauce-power.desktop");
 assert !workstation.services.desktopManager.plasma6.enable;
 assert workstation.sauce.sway.terminal == "alacritty";
 assert !(lib.elem "foot" workstation.sauce.guiApps);
@@ -291,11 +300,26 @@ assert
 assert
   odin.systemd.services.resilio.serviceConfig.ExecStart
   == workstation.systemd.services.resilio.serviceConfig.ExecStart;
-assert lib.elem {
-  port = 9000;
-  protocol = "tcp";
-} odin.services.firewalld.zones.tailscale.ports;
-assert !(builtins.hasAttr "resilio-lan" odin.services.firewalld.zones);
+assert lib.all
+  (
+    host:
+    let
+      webPort = {
+        port = 9000;
+        protocol = "tcp";
+      };
+      zones = host.services.firewalld.zones;
+    in
+    lib.elem webPort zones.tailscale.ports
+    && !(zones ? resilio-lan)
+    && lib.all (zone: !(lib.elem webPort zone.ports)) (
+      lib.attrValues (removeAttrs zones [ "tailscale" ])
+    )
+  )
+  [
+    odin
+    workstation
+  ];
 assert lib.all (rule: lib.elem rule odin.systemd.tmpfiles.rules) [
   "d /srv/sync 2770 rslsync rslsync -"
   "d /srv/sync/downloads 2770 rslsync rslsync -"
@@ -434,6 +458,8 @@ assert workstation.users.users.tester.openssh.authorizedKeys.keys == hostKeys;
 assert odin.users.users.tester.openssh.authorizedKeys.keys == hostKeys;
 assert lib.all (c: c.programs.sway.enable && c.programs.uwsm.enable) swaySystems;
 assert !serverSsh.services.caddy.enable;
+assert !(serverSsh.home-manager.users.tester.home.activation ? seedPhotoGimp);
+assert workstation.home-manager.users.tester.home.activation ? seedPhotoGimp;
 assert !serverSsh.services.code-server.enable;
 assert
   serverSsh.services.firewalld.zones.tailscale.ports == [

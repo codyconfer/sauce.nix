@@ -2,14 +2,23 @@
   config,
   lib,
   pkgs,
+  options,
   ...
 }:
 let
-  cfg = config.sauce;
-  desktop = cfg.enable && cfg.machineRole != "server";
-  sway = desktop && builtins.elem "sway" cfg.desktopEnvironments;
-  locationConfigured = cfg.sway.latitude != null && cfg.sway.longitude != null;
-  location = "${toString cfg.sway.latitude},${toString cfg.sway.longitude}";
+  integrated = options ? sauce.desktopEnvironments;
+  enabled =
+    !integrated
+    || (
+      config.sauce.enable
+      && config.sauce.machineRole != "server"
+      && lib.elem "sway" config.sauce.desktopEnvironments
+    );
+  cfg = if integrated then config.sauce.sway else config.sauceSway;
+  latitude = cfg.latitude or null;
+  longitude = cfg.longitude or null;
+  locationConfigured = latitude != null && longitude != null;
+  location = "${toString latitude},${toString longitude}";
   source = ./dotfiles/config;
   directories =
     names:
@@ -22,6 +31,7 @@ let
       [
         "set $term foot"
         "set $bin ~/.local/bin"
+        "$HOME/.config/waybar/config-sway.jsonc"
         "exec $app $bin/zofi clipd"
         "exec mkdir -p $EXPOSWAYDIR && $app $bin/exposwayd"
         "$bin/zofi launch"
@@ -41,8 +51,9 @@ let
         "include sway-font-awesome/icons-x11"
       ]
       [
-        "set $term ${cfg.sway.terminal}"
+        "set $term ${cfg.terminal}"
         "set $bin ${config.home.profileDirectory}/bin"
+        (lib.escapeShellArg "${config.xdg.configHome}/waybar/config-sway.jsonc")
         "exec $app wl-paste --watch cliphist store"
         "exec $app swayrd"
         "fuzzel"
@@ -98,7 +109,7 @@ let
       else
         config
     );
-  power = pkgs.writeShellScriptBin "sauce-power" (builtins.readFile ../../dotfiles/bin/sauce-power);
+  power = pkgs.writeShellScriptBin "sauce-power" (builtins.readFile ./dotfiles/bin/sauce-power);
   askpass = pkgs.writeShellScriptBin "sauce-askpass" (
     builtins.readFile (./dotfiles/bin + "/sauce-askpass")
   );
@@ -117,10 +128,12 @@ let
   };
 in
 {
-  config = lib.mkIf sway {
+  config = lib.mkIf enabled {
+    xdg.enable = lib.mkIf (!integrated) (lib.mkDefault true);
+    fonts.fontconfig.enable = lib.mkIf (!integrated) (lib.mkDefault true);
     assertions = [
       {
-        assertion = (cfg.sway.latitude == null) == (cfg.sway.longitude == null);
+        assertion = (latitude == null) == (longitude == null);
         message = "Set both sauce.sway.latitude and sauce.sway.longitude, or neither.";
       }
     ];
@@ -161,12 +174,22 @@ in
         wayshot
         swayr
       ])
-      ++ lib.optionals (!(builtins.elem cfg.sway.terminal cfg.guiApps)) [ pkgs.${cfg.sway.terminal} ]
+      ++ lib.optionals (!integrated) (
+        with pkgs;
+        [
+          sway
+          nerd-fonts.hack
+          nerd-fonts.terminess-ttf
+          rubik
+          font-awesome
+        ]
+      )
+      ++ lib.optional (!integrated || !(lib.elem cfg.terminal config.sauce.guiApps)) pkgs.${cfg.terminal}
       ++ lib.optionals locationConfigured [
         pkgs.wlsunset
         pkgs.wttrbar
       ]
-      ++ cfg.sway.extraPackages
+      ++ (cfg.extraPackages or [ ])
       ++ [
         clipboard
         power
@@ -184,18 +207,21 @@ in
         "waylogout"
         "way-displays"
       ]
-      // lib.optionalAttrs (cfg.sway.terminal == "foot") (directories [ "foot" ])
+      // lib.optionalAttrs (cfg.terminal == "foot") (directories [ "foot" ])
+      // lib.optionalAttrs (!integrated && cfg.terminal == "alacritty") (directories [ "alacritty" ])
+      // lib.optionalAttrs (!integrated) (directories [ "mpv" ])
       // {
         "sway/config".text =
           swayConfig
           + lib.optionalString locationConfigured ''
-            exec $app wlsunset -l ${toString cfg.sway.latitude} -L ${toString cfg.sway.longitude}
+            exec $app wlsunset -l ${toString latitude} -L ${toString longitude}
           ''
           + ''
             exec ${pkgs.polkit_gnome}/libexec/polkit-gnome-authentication-agent-1
-          '';
+          ''
+          + (if integrated then "" else cfg.extraConfig);
         "fuzzel/fuzzel.ini".text =
-          lib.replaceStrings [ "terminal=foot -e" ] [ "terminal=${cfg.sway.terminal} -e" ]
+          lib.replaceStrings [ "terminal=foot -e" ] [ "terminal=${cfg.terminal} -e" ]
             (builtins.readFile (source + /fuzzel/fuzzel.ini));
         "uwsm/env".source = source + /uwsm/env;
         "waybar/config-sway.jsonc".text = waybarConfig;

@@ -183,9 +183,31 @@
               imports = [ workstationDefaults ] ++ workstationWorkflows ++ profiles;
             };
         in
-        {
+        nixpkgs.lib.optionalAttrs (system == "aarch64-linux") {
+          nixos-headless =
+            (mkSystem {
+              inherit system;
+              modules = [
+                self.nixosModules.profiles.headless
+                self.nixosModules.profiles.ssh
+                {
+                  networking.hostName = "sauce-arm-check";
+                  boot.loader.grub.enable = false;
+                  fileSystems."/" = {
+                    device = "/dev/disk/by-label/nixos";
+                    fsType = "ext4";
+                  };
+                  system.stateVersion = "25.11";
+                  sauce.system.user = "tester";
+                }
+              ];
+            }).config.system.build.toplevel;
         }
         // nixpkgs.lib.optionalAttrs (system == "x86_64-linux") {
+          standalone-home = import ./tests/standalone-home.nix {
+            inherit pkgs;
+            inherit (home-manager.lib) homeManagerConfiguration;
+          };
           nixos-configuration = import ./tests/nixos-configuration.nix {
             inherit pkgs mkSystem;
             tyrModule = self.nixosModules.tyr;
