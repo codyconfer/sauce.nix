@@ -8,6 +8,6 @@
         ./nixos.nix
       ];
     };
-    homeManagerModules.profile = ./profile.nix;
+    homeManagerModules.profile = ./home-profile.nix;
   };
 }

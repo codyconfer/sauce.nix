@@ -45,9 +45,10 @@ in
     ./home-packages.nix
     ./shell.nix
     ./files.nix
-    ./editor.nix
     ./flatpak.nix
     ./pi.nix
+    ../flakes/editor/home.nix
+    ../flakes/sway/home.nix
   ];
 
   config = lib.mkIf cfg.enable (

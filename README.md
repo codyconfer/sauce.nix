@@ -92,7 +92,7 @@ Standalone Home Manager users can import `sauce.homeManagerModules.default` and 
 
 ## Desktop and selections
 
-The COSMIC profile enables the desktop and manages three custom shortcuts: Super+Enter opens a terminal, Super+Backspace closes the focused window, and Super+N minimizes it. Other desktop preferences are left alone.
+The COSMIC profile enables the desktop and manages three custom shortcuts: Super+Enter opens a terminal, Super+Backspace closes the focused window, and Super+N minimizes it. Other desktop preferences are left alone. Sway-specific dotfiles and their Home Manager wiring live with `flakes/sway`; the root Home Manager module activates them when Sway is selected. The standalone `flakes/editor` flake contains the Neovim configuration and Home Manager module, which the root module includes when `sauce.tools` selects `nvim`.
 
 For non-server roles that select COSMIC, Home Manager also installs the packages listed in `flakes/cosmic/applets.nix`. You can install that same selection separately with the [standalone COSMIC flake](flakes/cosmic/README.md). Neither changes panel layouts or enables applets automatically.
 

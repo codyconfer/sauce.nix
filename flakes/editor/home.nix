@@ -47,7 +47,7 @@ in
       withPython3 = true;
       withNodeJs = true;
       withRuby = false;
-      initLua = builtins.readFile ../dotfiles/config/nvim/init.lua;
+      initLua = builtins.readFile ./config/init.lua;
       extraPackages =
         with pkgs;
         [
@@ -86,11 +86,11 @@ in
       ];
     };
     xdg.configFile."nvim/lua" = {
-      source = ../dotfiles/config/nvim/lua;
+      source = ./config/lua;
       recursive = true;
     };
     xdg.configFile."nvim/colors" = {
-      source = ../dotfiles/config/nvim/colors;
+      source = ./config/colors;
       recursive = true;
     };
     xdg.configFile."nvim/lua/sauce/generated.lua".text = ''
