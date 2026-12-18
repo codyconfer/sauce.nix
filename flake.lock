@@ -90,6 +90,17 @@
         "type": "github"
       }
     },
+    "gnome": {
+      "locked": {
+        "path": "./flakes/gnome",
+        "type": "path"
+      },
+      "original": {
+        "path": "./flakes/gnome",
+        "type": "path"
+      },
+      "parent": []
+    },
     "grafana-labs": {
       "inputs": {
         "kolide-agent": "kolide-agent",
@@ -126,6 +137,17 @@
         "repo": "home-manager",
         "type": "github"
       }
+    },
+    "kde": {
+      "locked": {
+        "path": "./flakes/kde",
+        "type": "path"
+      },
+      "original": {
+        "path": "./flakes/kde",
+        "type": "path"
+      },
+      "parent": []
     },
     "kolide-agent": {
       "inputs": {
@@ -252,11 +274,14 @@
     },
     "root": {
       "inputs": {
+        "gnome": "gnome",
         "grafana-labs": "grafana-labs",
         "home-manager": "home-manager",
+        "kde": "kde",
         "lanzaboote": "lanzaboote",
         "nixpkgs": "nixpkgs",
-        "nixpkgs-stable": "nixpkgs-stable_2"
+        "nixpkgs-stable": "nixpkgs-stable_2",
+        "sway": "sway"
       }
     },
     "rust-overlay": {
@@ -279,6 +304,17 @@
         "repo": "rust-overlay",
         "type": "github"
       }
+    },
+    "sway": {
+      "locked": {
+        "path": "./flakes/sway",
+        "type": "path"
+      },
+      "original": {
+        "path": "./flakes/sway",
+        "type": "path"
+      },
+      "parent": []
     }
   },
   "root": "root",

@@ -1,7 +1,7 @@
 { lib, pkgs, ... }:
 {
   imports = [
-    ../profiles/desktops/sway.nix
+    ../flakes/sway/profile.nix
     ../flakes/cosmic/profile.nix
     ../profiles/workflows/default.nix
     ../profiles/workflows/dev.nix

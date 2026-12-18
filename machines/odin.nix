@@ -9,7 +9,7 @@ let
 in
 {
   imports = [
-    ../profiles/desktops/sway.nix
+    ../flakes/sway/profile.nix
     ../flakes/cosmic/profile.nix
     ../profiles/headless/devbox.nix
     ../profiles/headless/ssh.nix

@@ -8,6 +8,9 @@
       url = "path:./flakes/grafana-labs";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    gnome.url = "path:./flakes/gnome";
+    kde.url = "path:./flakes/kde";
+    sway.url = "path:./flakes/sway";
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -24,6 +27,9 @@
       nixpkgs,
       nixpkgs-stable,
       grafana-labs,
+      gnome,
+      kde,
+      sway,
       home-manager,
       lanzaboote,
       ...
@@ -127,14 +133,14 @@
           };
           desktops = {
             cosmic = ./flakes/cosmic/profile.nix;
-            gnome = ./profiles/desktops/gnome.nix;
-            kde = ./profiles/desktops/kde.nix;
-            sway = ./profiles/desktops/sway.nix;
+            gnome = gnome.homeManagerModules.profile;
+            kde = kde.homeManagerModules.profile;
+            sway = sway.homeManagerModules.profile;
           };
           cosmic = ./flakes/cosmic/profile.nix;
-          gnome = ./profiles/desktops/gnome.nix;
-          kde = ./profiles/desktops/kde.nix;
-          sway = ./profiles/desktops/sway.nix;
+          gnome = gnome.homeManagerModules.profile;
+          kde = kde.homeManagerModules.profile;
+          sway = sway.homeManagerModules.profile;
         };
       formatter = eachSystem (system: nixpkgs.legacyPackages.${system}.nixfmt);
       checks = eachSystem (
@@ -184,10 +190,10 @@
                 ./profiles/workflows/video.nix
                 ./profiles/workflows/music.nix
                 ./profiles/workflows/photo.nix
-                ./profiles/desktops/sway.nix
-                ./profiles/desktops/kde.nix
+                sway.homeManagerModules.profile
+                kde.homeManagerModules.profile
                 ./flakes/cosmic/profile.nix
-                ./profiles/desktops/gnome.nix
+                gnome.homeManagerModules.profile
               ];
             }).activationPackage;
           remote-vnc = (home ./profiles/workflows/remote-vnc.nix).activationPackage;
@@ -202,7 +208,7 @@
                 ./profiles/workflows/video.nix
                 ./profiles/workflows/music.nix
                 ./profiles/workflows/photo.nix
-                ./profiles/desktops/gnome.nix
+                gnome.homeManagerModules.profile
               ];
             }).activationPackage;
           configuration = import ./tests/configuration.nix {
@@ -229,10 +235,10 @@
                 ./profiles/workflows/video.nix
                 ./profiles/workflows/music.nix
                 ./profiles/workflows/photo.nix
-                ./profiles/desktops/sway.nix
-                ./profiles/desktops/kde.nix
+                sway.homeManagerModules.profile
+                kde.homeManagerModules.profile
                 ./flakes/cosmic/profile.nix
-                ./profiles/desktops/gnome.nix
+                gnome.homeManagerModules.profile
               ];
             };
             server = home {

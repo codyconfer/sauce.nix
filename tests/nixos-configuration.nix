@@ -32,7 +32,7 @@ let
     ../profiles/headless/ssh.nix
   ];
   plasma = evaluate [
-    ../profiles/desktops/kde.nix
+    ../flakes/kde/profile.nix
     {
       sauce = {
         enable = true;
