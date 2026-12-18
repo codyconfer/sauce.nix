@@ -233,13 +233,18 @@ Repeat full checks and restore drills regularly. Inspect failed backup units and
 ## Validation and CI
 
 ```sh
-nix fmt -- --check $(git ls-files '*.nix')
+nix fmt --max-jobs 0 --no-update-lock-file -- --check $(git ls-files '*.nix')
 nix flake check --no-build --all-systems --no-update-lock-file
+```
+
+CI checks formatting and evaluates the flakes without building or running the regression checks. After cloning, install the local Nix formatter hook with `pre-commit install`. It runs `nix fmt` on staged `.nix` files. Run it across the repository with `pre-commit run --all-files`.
+
+To run the NixOS configuration and VM checks locally:
+
+```sh
 nix build .#checks.x86_64-linux.nixos-configuration
 nix build -L .#checks.x86_64-linux.nixos-smoke
 ```
-
-CI checks formatting, evaluates all supported systems without changing the lockfile, and builds the Home Manager and NixOS regression checks. After cloning, install the local Nix formatter hook with `pre-commit install`. It runs `nix fmt` on staged `.nix` files. Run it across the repository with `pre-commit run --all-files`.
 
 The VM test checks runtime credentials, SSH key login, code-server authentication, tailnet-only firewall access, and encrypted backup and restore. It simulates tailnet ingress with network namespaces, but does not test actual Tailscale enrollment or ACLs, graphical unlocking, or physical hardware. Profile combinations are evaluated without physical host definitions. The VM test requires KVM. Test locking and unlocking in each real desktop session before deployment.
 
