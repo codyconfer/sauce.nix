@@ -36,9 +36,14 @@
     homeStateVersion = "26.05";
     tailscale = true;
     nvidia = true;
+    fingerprint = true;
     clamav.daemon = true;
     plymouthTheme = "grafana";
   };
+
+  # Use the fingerprint reader for sudo without changing login authentication.
+  services.fprintd.enablePam = false;
+  security.pam.services.sudo.fprintAuth = true;
 
   services.fail2ban.enable = true;
   security.auditd.enable = true;
