@@ -164,6 +164,19 @@
                 }
               ];
             };
+          workstationWorkflows = [
+            workflows.homeManagerModules.default
+            workflows.homeManagerModules.dev
+            workflows.homeManagerModules.radio
+            workflows.homeManagerModules.video
+            workflows.homeManagerModules.music
+            workflows.homeManagerModules.photo
+          ];
+          workstation =
+            profiles:
+            home {
+              imports = [ workstationDefaults ] ++ workstationWorkflows ++ profiles;
+            };
         in
         {
         }
@@ -177,65 +190,26 @@
             sauceModule = self.nixosModules.default;
           };
           workstation =
-            (home {
-              imports = [
-                workstationDefaults
-                workflows.homeManagerModules.default
-                workflows.homeManagerModules.dev
-                workflows.homeManagerModules.radio
-                workflows.homeManagerModules.video
-                workflows.homeManagerModules.music
-                workflows.homeManagerModules.photo
-                sway.homeManagerModules.profile
-                kde.homeManagerModules.profile
-                ./flakes/cosmic/profile.nix
-                gnome.homeManagerModules.profile
-              ];
-            }).activationPackage;
+            (workstation [
+              sway.homeManagerModules.profile
+              kde.homeManagerModules.profile
+              ./flakes/cosmic/profile.nix
+              gnome.homeManagerModules.profile
+            ]).activationPackage;
           remote-vnc = (home headless.homeManagerModules.remote-vnc).activationPackage;
-          gnome =
-            (home {
-              imports = [
-                workstationDefaults
-                workflows.homeManagerModules.default
-                workflows.homeManagerModules.dev
-                workflows.homeManagerModules.radio
-                workflows.homeManagerModules.video
-                workflows.homeManagerModules.music
-                workflows.homeManagerModules.photo
-                gnome.homeManagerModules.profile
-              ];
-            }).activationPackage;
+          gnome = (workstation [ gnome.homeManagerModules.profile ]).activationPackage;
           configuration = import ./tests/configuration.nix {
             inherit pkgs;
-            personal = home {
-              imports = [
-                workstationDefaults
-                workflows.homeManagerModules.default
-                workflows.homeManagerModules.dev
-                workflows.homeManagerModules.radio
-                workflows.homeManagerModules.video
-                workflows.homeManagerModules.music
-                workflows.homeManagerModules.photo
-                personal.homeManagerModules.default
-                ./flakes/cosmic/profile.nix
-              ];
-            };
-            workstation = home {
-              imports = [
-                workstationDefaults
-                workflows.homeManagerModules.default
-                workflows.homeManagerModules.dev
-                workflows.homeManagerModules.radio
-                workflows.homeManagerModules.video
-                workflows.homeManagerModules.music
-                workflows.homeManagerModules.photo
-                sway.homeManagerModules.profile
-                kde.homeManagerModules.profile
-                ./flakes/cosmic/profile.nix
-                gnome.homeManagerModules.profile
-              ];
-            };
+            personal = workstation [
+              personal.homeManagerModules.default
+              ./flakes/cosmic/profile.nix
+            ];
+            workstation = workstation [
+              sway.homeManagerModules.profile
+              kde.homeManagerModules.profile
+              ./flakes/cosmic/profile.nix
+              gnome.homeManagerModules.profile
+            ];
             server = home {
               imports = [ ./flakes/headless/default.nix ];
               sauce = {

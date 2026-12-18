@@ -6,23 +6,7 @@
 }:
 let
   cfg = config.sauce;
-  catalog = import ../lib/catalog.nix;
   desktop = cfg.machineRole != "server";
-  resolve =
-    category: name:
-    if builtins.hasAttr name cfg.packageOverrides then
-      cfg.packageOverrides.${name}
-    else
-      let
-        path = catalog.${category}.${name};
-      in
-      if path == null then
-        throw "sauce: ${name} requires sauce.packageOverrides.${name}; see nix/README.md"
-      else
-        lib.attrByPath path
-          (throw "sauce: nixpkgs has no package for ${name}; set sauce.packageOverrides.${name}")
-          pkgs;
-  packages = category: names: map (resolve category) names;
   auth = pkgs.writeShellApplication {
     name = "sauce-auth";
     runtimeInputs = [
@@ -57,6 +41,8 @@ in
 {
   imports = [
     ./options.nix
+    ./package-defaults.nix
+    ./home-packages.nix
     ./shell.nix
     ./files.nix
     ./editor.nix
@@ -68,92 +54,19 @@ in
   config = lib.mkIf cfg.enable (
     lib.mkMerge [
       {
-        sauce.packageOverrides.bitwarden = lib.mkDefault (
-          import ../flakes/workflows/packages/bitwarden.nix { inherit pkgs; }
-        );
-        sauce.packageOverrides.loglit = lib.mkDefault (
-          pkgs.callPackage ../flakes/workflows/packages/loglit.nix { }
-        );
-        sauce.packageOverrides.byod = lib.mkDefault (
-          pkgs.callPackage ../flakes/workflows/packages/byod.nix { }
-        );
-        sauce.packageOverrides.balena-etcher = lib.mkDefault (
-          pkgs.callPackage ../flakes/workflows/packages/balena-etcher.nix { }
-        );
         assertions = [
           {
             assertion = pkgs.stdenv.hostPlatform.isLinux;
             message = ".sauce supports Linux only.";
           }
         ];
+        home.packages = [ auth ];
         home.activation.createHomeDirectories = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
           mkdir -p "$HOME/repos"
           if [ ! -e "$HOME/sync" ] && [ ! -L "$HOME/sync" ]; then
             ln -s /srv/sync "$HOME/sync"
           fi
         '';
-        home.packages =
-          with pkgs;
-          [
-            git
-            gnupg
-            auth
-            curl
-            wget
-            unzip
-            jq
-            figlet
-            gcc
-            gnumake
-            xz
-            oh-my-posh
-            nodejs
-          ]
-          ++ lib.optionals cfg.extras [
-            gh
-            pipx
-            htop
-            btop
-            iftop
-            iotop
-            s-tui
-            wavemon
-          ]
-          ++ lib.optionals cfg.netTools [
-            nmap
-            traceroute
-            mtr
-            tcpdump
-            whois
-            socat
-            net-tools
-            bind
-            netcat-openbsd
-            iputils
-            iw
-          ]
-          ++ packages "tools" (
-            lib.filter (
-              name:
-              !(lib.elem name [
-                "nvim"
-                "nvm"
-              ])
-            ) cfg.tools
-          )
-          ++ packages "media" (lib.filter (name: desktop || name == "ffmpeg") cfg.media)
-          ++ lib.optionals desktop (packages "guiApps" cfg.guiApps ++ packages "emulators" cfg.emulators)
-          ++ lib.optionals (desktop && builtins.elem "qemu" cfg.emulators) [ pkgs.virt-manager ]
-          ++ lib.optionals (desktop && builtins.elem "cosmic" cfg.desktopEnvironments) (
-            [
-              pkgs.wlopm
-              pkgs.swayidle
-              pkgs.brightnessctl
-            ]
-            ++ builtins.attrValues (import ../flakes/cosmic/applets.nix { inherit pkgs; })
-          )
-          ++ cfg.extraPackages;
-
         home.sessionPath = [
           "$HOME/.local/bin"
           "$HOME/go/bin"

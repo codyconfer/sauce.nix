@@ -5,7 +5,7 @@
   ...
 }:
 let
-  inherit (lib) mkOption types mkIf;
+  inherit (lib) mkIf;
   cfg = config.sauce;
   sys = cfg.system;
   desktop = cfg.machineRole != "server";
@@ -16,145 +16,14 @@ let
   gnome = desktop && builtins.elem "gnome" cfg.desktopEnvironments;
   selected = name: desktop && builtins.elem name cfg.guiApps;
   emulator = name: desktop && builtins.elem name cfg.emulators;
-  # Keep upstream launchers available to UWSM, but show each compositor once in Ly.
-  lyWaylandSessions = pkgs.runCommand "sauce-ly-wayland-sessions" { } ''
-    mkdir -p "$out"
-    cp -a ${config.services.displayManager.sessionData.desktops}/share/wayland-sessions/. "$out/"
-    chmod u+w "$out"
-    for session in "$out"/*.desktop; do
-      if [ -e "''${session%.desktop}-uwsm.desktop" ]; then
-        rm "$session"
-      fi
-    done
-    # NixOS's generic session wrapper starts a fake graphical-session target
-    # for desktops it doesn't recognize as systemd-aware. That target conflicts
-    # with UWSM, which starts and owns the real graphical-session targets.
-    # Mark this entry systemd-aware so Ly's wrapper leaves those targets alone.
-    if [ -e "$out/sway-uwsm.desktop" ]; then
-      sed '/^Type=Application$/i DesktopNames=sway;X-NIXOS-SYSTEMD-AWARE;' \
-        "$out/sway-uwsm.desktop" > "$out/sway-uwsm.desktop.tmp"
-      mv "$out/sway-uwsm.desktop.tmp" "$out/sway-uwsm.desktop"
-    fi
-  '';
 in
 {
   imports = [
     ./options.nix
+    ./package-defaults.nix
+    ./system-options.nix
     ./maintenance.nix
   ];
-  options.sauce.system = {
-    user = mkOption {
-      type = types.str;
-      default = "codyconfer";
-      description = "Login user managed by .sauce.";
-    };
-    homeDirectory = mkOption {
-      type = types.str;
-      default = "/home/${sys.user}";
-      description = "User home directory.";
-    };
-    homeStateVersion = mkOption {
-      type = types.str;
-      default = "25.11";
-      description = "Initial Home Manager state version; do not bump on upgrades.";
-    };
-    tailscale = mkOption {
-      type = types.bool;
-      default = cfg.ssh.enable || cfg.devbox.enable;
-      description = "Tailscale; enabled by default for SSH and devbox profiles.";
-    };
-    rslsync = lib.mkEnableOption "Resilio Sync (enabled by the resilio profile)";
-    nvidia = lib.mkEnableOption "proprietary NVIDIA driver (configure PRIME bus IDs in your host module if needed)";
-    fingerprint = lib.mkEnableOption "fprintd authentication";
-    fwupd = mkOption {
-      type = types.bool;
-      default = true;
-      description = "Firmware updates through fwupd.";
-    };
-    powerManagement = mkOption {
-      type = types.bool;
-      default = true;
-      description = "UPower and power-profiles-daemon.";
-    };
-    keepAwakeOnAC = mkOption {
-      type = types.bool;
-      default = false;
-      description = "Disable Sway idle suspend while connected to AC power.";
-    };
-    wifiPowerSave = mkOption {
-      type = types.bool;
-      default = false;
-      description = "NetworkManager Wi-Fi power save (disabled like the shell setup).";
-    };
-    displayManager = mkOption {
-      type = types.bool;
-      default = true;
-      description = "Enable Ly as the desktop session selector.";
-    };
-    consoleFont = mkOption {
-      type = types.str;
-      default = "ter-124n";
-      description = "Linux VT font.";
-    };
-    plymouthTheme = mkOption {
-      type = types.str;
-      default = if cfg.machineRole == "workstation" then "bgrt" else "none";
-      description = "none, grafana, bgrt, spinner, or a separately installed theme.";
-    };
-    plymouthScale = mkOption {
-      type = types.ints.positive;
-      default = 1;
-      description = "Plymouth device scale.";
-    };
-    nixLd = mkOption {
-      type = types.bool;
-      default = true;
-      description = "Compatibility loader for upstream runtime binaries (fnm/rustup).";
-    };
-    clamav = {
-      enable = mkOption {
-        type = types.bool;
-        default = true;
-        description = "Freshclam updates and report-only weekly scans.";
-      };
-      daemon = lib.mkEnableOption "resident clamd";
-      scanPaths = mkOption {
-        type = types.listOf types.str;
-        default = [ "/home" ];
-        description = "Paths scanned; never automatically quarantined or deleted.";
-      };
-      schedule = mkOption {
-        type = types.str;
-        default = "Sun *-*-* 03:00:00";
-        description = "systemd OnCalendar expression.";
-      };
-    };
-    ssh = {
-      authorizedKeysFile = mkOption {
-        type = types.str;
-        default = "/etc/ssh/sauce-authorized-keys/%u";
-        description = "Runtime authorized_keys file; %u expands to the login name. Provision before enabling SSH access.";
-      };
-    };
-    devbox = {
-      codeServerEnvironmentFile = mkOption {
-        type = types.str;
-        default = "/run/secrets/sauce-code-server.env";
-        description = "Root-readable runtime EnvironmentFile containing HASHED_PASSWORD (preferred) or PASSWORD. Never use a Nix path literal for secrets.";
-      };
-      lmstudio.enable = mkOption {
-        type = types.bool;
-        default = builtins.elem "lmstudio" cfg.guiApps;
-        description = "Proxy loopback LM Studio on port 1234 through the Tailscale IPv4 address. Start LM Studio's local server separately; restrict access with tailnet ACLs.";
-      };
-    };
-    k3s.enable = mkOption {
-      type = types.bool;
-      default = builtins.elem "k3s" cfg.tools;
-      description = "Run a k3s server. Override services.k3s for cluster-specific settings.";
-    };
-  };
-
   config = mkIf cfg.enable (
     lib.mkMerge [
       {
@@ -169,9 +38,6 @@ in
           "flakes"
         ];
         nixpkgs.config.allowUnfree = true;
-        sauce.packageOverrides.bitwarden = lib.mkDefault (
-          import ../flakes/workflows/packages/bitwarden.nix { inherit pkgs; }
-        );
         boot.loader.systemd-boot.configurationLimit = lib.mkForce 3;
         security.apparmor = {
           enable = true;
@@ -193,9 +59,6 @@ in
             "wheel"
             "networkmanager"
           ]
-          ++ lib.optional sway "video"
-          ++ lib.optional sway "render"
-          ++ lib.optional sway "i2c"
           ++ lib.optional (builtins.elem "docker" cfg.tools) "docker"
           ++ lib.optional (emulator "qemu") "libvirtd"
           ++ lib.optional sys.rslsync "rslsync";
@@ -209,10 +72,7 @@ in
         services.desktopManager.gnome.enable = gnome;
         services.displayManager.ly = {
           enable = desktop && sys.displayManager;
-          settings = {
-            tty = 1;
-            waylandsessions = toString lyWaylandSessions;
-          };
+          settings.tty = 1;
         };
         services.displayManager.sddm.enable = lib.mkForce false;
         services.displayManager.gdm.enable = lib.mkForce false;
@@ -254,7 +114,6 @@ in
             };
           };
         };
-        programs.uwsm.enable = sway;
         services.tailscale.enable = sys.tailscale;
         services.resilio.enable = sys.rslsync;
         services.fwupd.enable = sys.fwupd;
@@ -446,10 +305,6 @@ in
           '';
         };
       })
-      (mkIf sway {
-        services.displayManager.defaultSession = lib.mkOverride 900 "sway";
-        security.pam.services.swaylock = { };
-      })
       (mkIf (selected "bitwarden") {
         security.polkit.enable = true;
         # Home Manager's package alone does not register system-wide polkit actions.
@@ -500,53 +355,6 @@ in
           alsa.enable = true;
           pulse.enable = true;
         };
-      })
-      (mkIf sway {
-        programs.sway = {
-          enable = true;
-          wrapperFeatures.gtk = true;
-        };
-        programs.uwsm.waylandCompositors.sway = {
-          prettyName = "Sway";
-          binPath = "/run/current-system/sw/bin/sway";
-        };
-        security.polkit.enable = true;
-        hardware.i2c.enable = true;
-        fonts.packages = with pkgs; [
-          nerd-fonts.hack
-          nerd-fonts.terminess-ttf
-          nerd-fonts.fira-code
-          nerd-fonts.zed-mono
-          nerd-fonts.jetbrains-mono
-          nerd-fonts.ubuntu-mono
-          nerd-fonts.shure-tech-mono
-          nerd-fonts.sauce-code-pro
-          (google-fonts.override {
-            fonts = [
-              "Bilbo"
-              "Homemade Apple"
-              "Over the Rainbow"
-              "Grape Nuts"
-              "Permanent Marker"
-              "Lavishly Yours"
-              "Italianno"
-              "Quantico"
-              "Titillium Web"
-              "Playfair Display"
-              "Newsreader"
-              "Instrument Serif"
-              "Forum"
-              "Alegreya Sans SC"
-            ];
-          })
-          rubik
-          roboto
-          cabin
-          quicksand
-          lato
-          paratype-pt-serif
-          font-awesome
-        ];
       })
       (mkIf sys.nvidia {
         services.xserver.videoDrivers = [ "nvidia" ];

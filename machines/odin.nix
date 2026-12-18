@@ -10,6 +10,7 @@ in
 {
   imports = [
     ../flakes/sway/profile.nix
+    ../flakes/sway/nixos.nix
     ../flakes/cosmic/profile.nix
     ../flakes/headless/devbox.nix
     ../flakes/headless/ssh.nix

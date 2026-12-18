@@ -7,6 +7,7 @@
 {
   imports = [
     ../flakes/sway/profile.nix
+    ../flakes/sway/nixos.nix
     ../flakes/cosmic/profile.nix
     ../flakes/headless/ssh.nix
     ../flakes/workflows/default.nix

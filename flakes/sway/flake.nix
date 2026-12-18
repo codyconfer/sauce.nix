@@ -2,7 +2,12 @@
   description = ".sauce Sway desktop profile";
 
   outputs = { ... }: {
-    nixosModules.profile = ./profile.nix;
+    nixosModules.profile = {
+      imports = [
+        ./profile.nix
+        ./nixos.nix
+      ];
+    };
     homeManagerModules.profile = ./profile.nix;
   };
 }
