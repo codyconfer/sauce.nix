@@ -123,7 +123,7 @@
           hypervisor = headless.nixosModules.hypervisor;
           ssh = headless.nixosModules.ssh;
           resilio = headless.nixosModules.resilio;
-          work = ./profiles/work.nix;
+          work = grafana-labs.nixosModules.work-profile;
           gaming = workflows.nixosModules.gaming;
           workflows = {
             default = workflows.nixosModules.default;

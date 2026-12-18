@@ -9,7 +9,7 @@
     ../flakes/workflows/video.nix
     ../flakes/workflows/music.nix
     ../flakes/workflows/photo.nix
-    ../profiles/work.nix
+    ../flakes/grafana-labs/work-profile.nix
   ];
 
   # Disk layout, bootloader, and installation state belong in /etc/nixos.

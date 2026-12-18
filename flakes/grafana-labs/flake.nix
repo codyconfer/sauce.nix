@@ -17,6 +17,8 @@
       ...
     }:
     {
+      nixosModules.work-profile = ./work-profile.nix;
+
       nixosModules.default = {
         imports = [
           ./device-trust.nix
