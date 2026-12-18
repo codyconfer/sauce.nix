@@ -123,7 +123,6 @@ in
     tailscale = true;
     nvidia = true;
     keepAwakeOnAC = true;
-    plymouthScale = 1;
     clamav.daemon = true;
   };
 

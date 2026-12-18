@@ -35,7 +35,7 @@
     user = "codyconfer";
     homeStateVersion = "26.05";
     tailscale = true;
-    nvidia = true;
+    nvidia = false;
     fingerprint = true;
     clamav.daemon = true;
     plymouthTheme = "grafana";
