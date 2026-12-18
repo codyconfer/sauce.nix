@@ -131,8 +131,7 @@
             music = ./profiles/workflows/music.nix;
             photo = ./profiles/workflows/photo.nix;
             gaming = ./profiles/workflows/gaming.nix;
-            remote-vnc = ./profiles/workflows/remote-vnc.nix;
-            client-vnc = ./profiles/workflows/client-vnc.nix;
+            remote-vnc = headless.homeManagerModules.remote-vnc;
           };
           desktops = {
             cosmic = ./flakes/cosmic/profile.nix;
@@ -199,8 +198,7 @@
                 gnome.homeManagerModules.profile
               ];
             }).activationPackage;
-          remote-vnc = (home ./profiles/workflows/remote-vnc.nix).activationPackage;
-          client-vnc = (home ./profiles/workflows/client-vnc.nix).activationPackage;
+          remote-vnc = (home headless.homeManagerModules.remote-vnc).activationPackage;
           gnome =
             (home {
               imports = [

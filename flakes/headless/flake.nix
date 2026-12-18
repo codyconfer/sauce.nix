@@ -8,6 +8,7 @@
       hypervisor = ./hypervisor.nix;
       ssh = ./ssh.nix;
       resilio = ./resilio.nix;
+      remote-vnc = ./remote-vnc.nix;
     };
     homeManagerModules = {
       default = ./default.nix;
@@ -15,6 +16,7 @@
       hypervisor = ./hypervisor.nix;
       ssh = ./ssh.nix;
       resilio = ./resilio.nix;
+      remote-vnc = ./remote-vnc.nix;
     };
   };
 }

@@ -34,7 +34,6 @@ jobs:
         # Full desktop activations and the COSMIC bundle are evaluation-only.
         check:
           - remote-vnc
-          - client-vnc
           - configuration
           - nixos-configuration
           - nixos-smoke
