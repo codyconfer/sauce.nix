@@ -30,7 +30,7 @@
       dev = ./dev.nix;
       gaming = ./gaming.nix;
       music = ./music.nix;
-      photo = ./photo.nix;
+      photo = ./photo-home.nix;
       radio = ./radio.nix;
       video = ./video.nix;
     };

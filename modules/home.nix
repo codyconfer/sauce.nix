@@ -48,7 +48,6 @@ in
     ./editor.nix
     ./flatpak.nix
     ./pi.nix
-    ../flakes/workflows/photogimp.nix
   ];
 
   config = lib.mkIf cfg.enable (

@@ -4,6 +4,7 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-25.11";
+    audio.url = "path:./flakes/audio";
     grafana-labs = {
       url = "path:./flakes/grafana-labs";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -32,6 +33,7 @@
       self,
       nixpkgs,
       nixpkgs-stable,
+      audio,
       grafana-labs,
       gnome,
       kde,
@@ -80,6 +82,8 @@
       nixosModules.default = {
         imports = [
           ./modules/nixos.nix
+          audio.nixosModules.default
+          headless.nixosModules.remote-access
           home-manager.nixosModules.home-manager
           lanzaboote.nixosModules.lanzaboote
         ];

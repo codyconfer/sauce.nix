@@ -110,7 +110,7 @@ The `headless.remote-vnc` profile adds WayVNC for serving VNC from wlroots-based
 
 NixOS workstations default to the NixOS Plymouth theme; other roles default to no theme. Tyr selects the Grafana Labs Plymouth theme supplied by `flakes/grafana-labs`. When Plymouth is enabled, `sauce.system.plymouthScale` sets the device scale in both the initrd and installed system. It defaults to `1`; Vanir sets it to `2`. Rebuild NixOS and reboot to see the new scale at startup.
 
-Workflow profiles and custom package definitions live in the standalone `flakes/workflows` flake. The root flake re-exports profiles under `sauce.nixosModules.profiles.workflows`; package outputs are available as `workflows.packages.x86_64-linux.<name>` (`balena-etcher`, `bitwarden`, `byod`, `loglit`, and `photogimp`).
+Workflow profiles and custom package definitions live in the standalone `flakes/workflows` flake. The root flake re-exports profiles under `sauce.nixosModules.profiles.workflows`; package outputs are available as `workflows.packages.x86_64-linux.<name>` (`balena-etcher`, `bitwarden`, `byod`, `loglit`, and `photogimp`). The standalone `flakes/audio` flake owns the desktop/workstation NixOS audio module, and `flakes/headless` owns the SSH/devbox service implementation; the root module composes these automatically to preserve existing behavior. PhotoGIMP activation is included by the Home Manager photo workflow rather than the shared Home Manager base module.
 
 Add capability profiles only when you need them. Tailscale defaults on for `headless/ssh` and `headless/devbox`. Resilio Sync is opt-in via `sauce.nixosModules.profiles.resilio`. Odin and Vanir already include it and keep their authenticated Web UIs; the profile by itself enables the Web UI.
 
