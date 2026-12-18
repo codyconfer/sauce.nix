@@ -19,6 +19,7 @@ inputs.grafana-labs = {
 # grafana-labs.nixosModules.default
 # Optional Grafana Labs workstation selections:
 # grafana-labs.nixosModules.work-profile
+# grafana-labs.nixosModules.plymouth-theme
 ```
 
 Before switching, provision the following files, root-owned and mode `0600`:

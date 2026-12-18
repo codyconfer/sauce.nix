@@ -36,15 +36,6 @@ let
       mv "$out/sway-uwsm.desktop.tmp" "$out/sway-uwsm.desktop"
     fi
   '';
-  themes = pkgs.runCommand "sauce-plymouth-themes" { } ''
-    mkdir -p "$out/share/plymouth/themes"
-    cp -r ${../assets/plymouth}/grafana "$out/share/plymouth/themes/"
-    chmod -R u+w "$out"
-    for theme in grafana; do
-      substituteInPlace "$out/share/plymouth/themes/$theme/$theme.plymouth" \
-        --replace-fail "/usr/share/plymouth/themes/$theme" "$out/share/plymouth/themes/$theme"
-    done
-  '';
 in
 {
   imports = [
@@ -288,7 +279,6 @@ in
         boot.plymouth = {
           enable = sys.plymouthTheme != "none";
           theme = lib.mkIf (sys.plymouthTheme != "none") sys.plymouthTheme;
-          themePackages = lib.optional (sys.plymouthTheme == "grafana") themes;
           extraConfig = "DeviceScale=${toString sys.plymouthScale}";
         };
         home-manager = {

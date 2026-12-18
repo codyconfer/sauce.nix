@@ -18,6 +18,7 @@
     }:
     {
       nixosModules.work-profile = ./work-profile.nix;
+      nixosModules.plymouth-theme = ./plymouth-theme.nix;
 
       nixosModules.default = {
         imports = [

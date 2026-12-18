@@ -80,7 +80,7 @@ The `headless/ssh` and `headless/devbox` profiles are separate. The first enable
 
 ### Tyr selections
 
-Use `sauce.nixosModules.tyr` for Tyr. `machines/tyr.nix` starts from Vanir's selections: Sway and COSMIC, Alacritty, the `codyconfer` user, Denver timezone, Intel KVM and graphics, and the proprietary NVIDIA driver, including Sway's `--unsupported-gpu` opt-in. It sets the hostname to `tyr` and adds the Grafana Labs work profile, exported as `sauce.nixosModules.profiles.work` from `flakes/grafana-labs`.
+Use `sauce.nixosModules.tyr` for Tyr. `machines/tyr.nix` starts from Vanir's selections: Sway and COSMIC, Alacritty, the `codyconfer` user, Denver timezone, Intel KVM and graphics, and the proprietary NVIDIA driver, including Sway's `--unsupported-gpu` opt-in. It sets the hostname to `tyr` and adds the Grafana Labs work profile and Plymouth theme from `flakes/grafana-labs`.
 
 Tyr does not enable the `headless/ssh`, `resilio`, or `workflows/gaming` profiles, but Tailscale remains enabled. It imports the standalone [Grafana Labs flake](flakes/grafana-labs/README.md) for Fleet Orbit, Fleet Desktop, and Kolide-backed Okta Device Trust. Provision both enrollment files listed there before switching. The separate Okta Verify app is not included.
 
@@ -108,7 +108,7 @@ The `sauce.nixosModules.profiles.workflows.default` profile supplies Firefox, Sw
 
 The `headless.remote-vnc` profile adds WayVNC for serving VNC from wlroots-based Wayland compositors such as Sway; it does not enable or configure a service. The default workflow includes Remmina as a Wayland-capable VNC client. Built-in workstation machines import their standard workflows. The server role suppresses GUI, emulator, and Flatpak selections, even if they are set.
 
-NixOS workstations default to the NixOS Plymouth theme; other roles default to no theme. When Plymouth is enabled, `sauce.system.plymouthScale` sets the device scale in both the initrd and installed system. It defaults to `1`; Vanir sets it to `2`. Rebuild NixOS and reboot to see the new scale at startup.
+NixOS workstations default to the NixOS Plymouth theme; other roles default to no theme. Tyr selects the Grafana Labs Plymouth theme supplied by `flakes/grafana-labs`. When Plymouth is enabled, `sauce.system.plymouthScale` sets the device scale in both the initrd and installed system. It defaults to `1`; Vanir sets it to `2`. Rebuild NixOS and reboot to see the new scale at startup.
 
 Workflow profiles and custom package definitions live in the standalone `flakes/workflows` flake. The root flake re-exports profiles under `sauce.nixosModules.profiles.workflows`; package outputs are available as `workflows.packages.x86_64-linux.<name>` (`balena-etcher`, `bitwarden`, `byod`, `loglit`, and `photogimp`).
 

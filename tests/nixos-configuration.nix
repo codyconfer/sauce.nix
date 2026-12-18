@@ -381,6 +381,7 @@ assert lib.all (name: lib.elem name (map lib.getName tyr.hardware.graphics.extra
 ];
 assert tyr.sauce.system.tailscale;
 assert tyr.boot.plymouth.theme == "grafana";
+assert lib.elem "grafana-plymouth-theme" (map lib.getName tyr.boot.plymouth.themePackages);
 assert tyr.sauce.pi.extensions == workstation.sauce.pi.extensions;
 assert lib.elem "sauce-pi-extensions" (map lib.getName tyr.home-manager.users.tester.home.packages);
 assert !tyr.services.openssh.enable;

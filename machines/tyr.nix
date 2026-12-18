@@ -10,6 +10,7 @@
     ../flakes/workflows/music.nix
     ../flakes/workflows/photo.nix
     ../flakes/grafana-labs/work-profile.nix
+    ../flakes/grafana-labs/plymouth-theme.nix
   ];
 
   # Disk layout, bootloader, and installation state belong in /etc/nixos.
@@ -35,7 +36,7 @@
     user = "codyconfer";
     homeStateVersion = "26.05";
     tailscale = true;
-    nvidia = false;
+    nvidia = true;
     fingerprint = true;
     clamav.daemon = true;
     plymouthTheme = "grafana";
