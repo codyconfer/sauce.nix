@@ -20,7 +20,7 @@ jobs:
       - name: Evaluate all systems and standalone flakes without building
         run: |
           nix flake check --no-build --all-systems --no-update-lock-file
-          for flake in ./packages/cosmic ./flakes/grafana-labs; do
+          for flake in ./flakes/cosmic ./flakes/grafana-labs; do
             nix flake check --no-build --all-systems --no-update-lock-file \
               "path:$flake"
           done

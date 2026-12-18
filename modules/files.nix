@@ -257,7 +257,7 @@ in
       })
       (lib.mkIf (builtins.elem "cosmic" cfg.desktopEnvironments) {
         xdg.configFile."cosmic/com.system76.CosmicSettings.Shortcuts/v1/custom".source =
-          source + /cosmic/com.system76.CosmicSettings.Shortcuts/v1/custom;
+          ../flakes/cosmic/dotfiles/config-cosmic/com.system76.CosmicSettings.Shortcuts/v1/custom;
         xdg.configFile."autostart/sauce-power.desktop".text = ''
           [Desktop Entry]
           Type=Application

@@ -126,12 +126,12 @@
             client-vnc = ./profiles/workflows/client-vnc.nix;
           };
           desktops = {
-            cosmic = ./profiles/desktops/cosmic.nix;
+            cosmic = ./flakes/cosmic/profile.nix;
             gnome = ./profiles/desktops/gnome.nix;
             kde = ./profiles/desktops/kde.nix;
             sway = ./profiles/desktops/sway.nix;
           };
-          cosmic = ./profiles/desktops/cosmic.nix;
+          cosmic = ./flakes/cosmic/profile.nix;
           gnome = ./profiles/desktops/gnome.nix;
           kde = ./profiles/desktops/kde.nix;
           sway = ./profiles/desktops/sway.nix;
@@ -186,7 +186,7 @@
                 ./profiles/workflows/photo.nix
                 ./profiles/desktops/sway.nix
                 ./profiles/desktops/kde.nix
-                ./profiles/desktops/cosmic.nix
+                ./flakes/cosmic/profile.nix
                 ./profiles/desktops/gnome.nix
               ];
             }).activationPackage;
@@ -217,7 +217,7 @@
                 ./profiles/workflows/music.nix
                 ./profiles/workflows/photo.nix
                 ./profiles/personal.nix
-                ./profiles/desktops/cosmic.nix
+                ./flakes/cosmic/profile.nix
               ];
             };
             workstation = home {
@@ -231,7 +231,7 @@
                 ./profiles/workflows/photo.nix
                 ./profiles/desktops/sway.nix
                 ./profiles/desktops/kde.nix
-                ./profiles/desktops/cosmic.nix
+                ./flakes/cosmic/profile.nix
                 ./profiles/desktops/gnome.nix
               ];
             };

@@ -94,7 +94,7 @@ Standalone Home Manager users can import `sauce.homeManagerModules.default` and 
 
 The COSMIC profile enables the desktop and manages three custom shortcuts: Super+Enter opens a terminal, Super+Backspace closes the focused window, and Super+N minimizes it. Other desktop preferences are left alone.
 
-For non-server roles that select COSMIC, Home Manager also installs the packages listed in `packages/cosmic/applets.nix`. You can install that same selection separately with the [standalone COSMIC flake](packages/cosmic/README.md). Neither changes panel layouts or enables applets automatically.
+For non-server roles that select COSMIC, Home Manager also installs the packages listed in `flakes/cosmic/applets.nix`. You can install that same selection separately with the [standalone COSMIC flake](flakes/cosmic/README.md). Neither changes panel layouts or enables applets automatically.
 
 Machine roles (`workstation`, `server`) are separate from desktop sessions. Built-in workstation configurations default to Sway under UWSM. KDE, GNOME, and COSMIC use their native Ly sessions when selected alongside Sway. Combine session profiles as needed.
 

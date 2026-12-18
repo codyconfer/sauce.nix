@@ -3,10 +3,10 @@
 Install the applet bundle into an existing COSMIC session:
 
 ```sh
-nix profile install 'github:codyconfer/sauce.nix?dir=packages/cosmic'
+nix profile install 'github:codyconfer/sauce.nix?dir=flakes/cosmic'
 ```
 
-From a checkout, use `nix profile install path:./packages/cosmic`. To install
+From a checkout, use `nix profile install path:./flakes/cosmic`. To install
 one applet, append its attribute (for example `#caffeine-applet`). The flake
 supports `x86_64-linux` and `aarch64-linux` and does not install COSMIC itself,
 change panel layouts, or automatically enable applets. If you already use
@@ -22,9 +22,9 @@ CI evaluates this flake on both architectures without compiling the applets.
 To build the full bundle or an individual applet, run locally from the root:
 
 ```sh
-nix flake check --no-build --all-systems path:./packages/cosmic
-nix build --no-link path:./packages/cosmic#default
-nix build --no-link path:./packages/cosmic#caffeine-applet
+nix flake check --no-build --all-systems path:./flakes/cosmic
+nix build --no-link path:./flakes/cosmic#default
+nix build --no-link path:./flakes/cosmic#caffeine-applet
 nix build --no-link path:.#checks.x86_64-linux.configuration
 ```
 

@@ -10,7 +10,7 @@ let
   waybarSwayText = workstation.config.xdg.configFile."waybar/config-sway.jsonc".text;
   flatpakText = lib.concatStringsSep " " workstation.config.systemd.user.services.sauce-flatpaks.Service.ExecStart;
   serverFiles = builtins.attrNames server.config.xdg.configFile;
-  cosmicPackages = builtins.attrValues (import ../packages/cosmic/applets.nix { inherit pkgs; });
+  cosmicPackages = builtins.attrValues (import ../flakes/cosmic/applets.nix { inherit pkgs; });
 in
 assert lib.hasInfix "SIGNAL_PASSWORD_STORE=gnome-libsecret" (
   personal.config.xdg.dataFile."flatpak/overrides/org.signal.Signal".text

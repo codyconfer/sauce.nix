@@ -10,7 +10,7 @@ in
 {
   imports = [
     ../profiles/desktops/sway.nix
-    ../profiles/desktops/cosmic.nix
+    ../flakes/cosmic/profile.nix
     ../profiles/headless/devbox.nix
     ../profiles/headless/ssh.nix
     ../profiles/workflows/default.nix

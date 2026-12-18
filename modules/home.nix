@@ -146,7 +146,7 @@ in
               pkgs.swayidle
               pkgs.brightnessctl
             ]
-            ++ builtins.attrValues (import ../packages/cosmic/applets.nix { inherit pkgs; })
+            ++ builtins.attrValues (import ../flakes/cosmic/applets.nix { inherit pkgs; })
           )
           ++ cfg.extraPackages;
 
