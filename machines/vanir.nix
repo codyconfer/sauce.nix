@@ -8,7 +8,7 @@
   imports = [
     ../flakes/sway/profile.nix
     ../flakes/cosmic/profile.nix
-    ../profiles/headless/ssh.nix
+    ../flakes/headless/ssh.nix
     ../profiles/workflows/default.nix
     ../profiles/workflows/dev.nix
     ../profiles/workflows/radio.nix
@@ -17,7 +17,7 @@
     ../profiles/workflows/photo.nix
     ../profiles/workflows/gaming.nix
     ../profiles/personal.nix
-    ../profiles/resilio.nix
+    ../flakes/headless/resilio.nix
   ];
 
   # Disk layout, bootloader, and installation state belong in /etc/nixos.

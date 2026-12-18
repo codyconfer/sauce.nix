@@ -5,9 +5,9 @@ pkgs.testers.runNixOSTest {
   nodes.machine = { lib, ... }: {
     imports = [
       sauceModule
-      ../profiles/headless
-      ../profiles/headless/devbox.nix
-      ../profiles/headless/ssh.nix
+      ../flakes/headless/default.nix
+      ../flakes/headless/devbox.nix
+      ../flakes/headless/ssh.nix
     ];
     system.stateVersion = "25.11";
     sauce.system = {

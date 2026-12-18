@@ -28,8 +28,8 @@ let
     { sauce.system.user = lib.mkForce "tester"; }
   ];
   serverSsh = evaluate [
-    ../profiles/headless
-    ../profiles/headless/ssh.nix
+    ../flakes/headless/default.nix
+    ../flakes/headless/ssh.nix
   ];
   plasma = evaluate [
     ../flakes/kde/profile.nix
@@ -42,7 +42,7 @@ let
     }
   ];
   backup = evaluate [
-    ../profiles/headless
+    ../flakes/headless/default.nix
     {
       sauce.system.backup = {
         enable = true;
@@ -51,17 +51,17 @@ let
     }
   ];
   withoutMaintenance = evaluate [
-    ../profiles/headless
+    ../flakes/headless/default.nix
     { sauce.system.maintenance.enable = false; }
   ];
   invalidCredentials = evaluate [
-    ../profiles/headless
-    ../profiles/headless/ssh.nix
-    ../profiles/headless/devbox.nix
+    ../flakes/headless/default.nix
+    ../flakes/headless/ssh.nix
+    ../flakes/headless/devbox.nix
     { sauce.system.devbox.codeServerEnvironmentFile = "/nix/store/unsafe-env"; }
   ];
   invalidBackup = evaluate [
-    ../profiles/headless
+    ../flakes/headless/default.nix
     {
       sauce.system.backup.enable = true;
     }
@@ -256,6 +256,7 @@ assert odin.sauce.machineRole == "workstation";
 assert
   odin.sauce.system.devbox.codeServerEnvironmentFile == "/var/lib/sauce/secrets/code-server.env";
 assert workstation.services.resilio.enable;
+assert workstation.services.resilio.enableWebUI;
 assert odin.services.resilio.enable;
 assert odin.services.resilio.enableWebUI;
 assert odin.services.resilio.httpListenAddr == workstation.services.resilio.httpListenAddr;

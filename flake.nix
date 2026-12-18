@@ -11,6 +11,7 @@
     gnome.url = "path:./flakes/gnome";
     kde.url = "path:./flakes/kde";
     sway.url = "path:./flakes/sway";
+    headless.url = "path:./flakes/headless";
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -30,6 +31,7 @@
       gnome,
       kde,
       sway,
+      headless,
       home-manager,
       lanzaboote,
       ...
@@ -114,10 +116,11 @@
             )
         )
         // {
-          headless = ./profiles/headless;
-          devbox = ./profiles/headless/devbox.nix;
-          hypervisor = ./profiles/headless/hypervisor.nix;
-          ssh = ./profiles/headless/ssh.nix;
+          headless = headless.nixosModules.default;
+          devbox = headless.nixosModules.devbox;
+          hypervisor = headless.nixosModules.hypervisor;
+          ssh = headless.nixosModules.ssh;
+          resilio = headless.nixosModules.resilio;
           work = ./profiles/work.nix;
           gaming = ./profiles/workflows/gaming.nix;
           workflows = {
@@ -242,7 +245,7 @@
               ];
             };
             server = home {
-              imports = [ ./profiles/headless ];
+              imports = [ ./flakes/headless/default.nix ];
               sauce = {
                 desktopEnvironments = [ "sway" ];
                 guiApps = [ "sway" ];
