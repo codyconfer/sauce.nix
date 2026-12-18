@@ -14,7 +14,6 @@ let
   kde = desktop && builtins.elem "kde" cfg.desktopEnvironments;
   cosmic = desktop && builtins.elem "cosmic" cfg.desktopEnvironments;
   gnome = desktop && builtins.elem "gnome" cfg.desktopEnvironments;
-  selected = name: desktop && builtins.elem name cfg.guiApps;
   emulator = name: desktop && builtins.elem name cfg.emulators;
 in
 {
@@ -23,6 +22,7 @@ in
     ./package-defaults.nix
     ./system-options.nix
     ./maintenance.nix
+    ../flakes/workflows/desktop-apps.nix
   ];
   config = mkIf cfg.enable (
     lib.mkMerge [
@@ -304,14 +304,6 @@ in
             fi
           '';
         };
-      })
-      (mkIf (selected "bitwarden") {
-        security.polkit.enable = true;
-        # Home Manager's package alone does not register system-wide polkit actions.
-        environment.systemPackages = [ (cfg.packageOverrides.bitwarden or pkgs.bitwarden-desktop) ];
-      })
-      (mkIf (selected "balena-etcher") {
-        security.polkit.enable = true;
       })
       (mkIf sys.rslsync {
         systemd.tmpfiles.rules = [ "d /var/lib/resilio-sync/sync 2770 rslsync rslsync -" ];
