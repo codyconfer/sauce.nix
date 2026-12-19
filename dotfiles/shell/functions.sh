@@ -194,6 +194,10 @@ update() {
     sudo nixos-rebuild switch --flake "$flake#${SAUCE_NIX_HOST:-$(hostname)}" "$@" || return
 
   if command -v flatpak >/dev/null 2>&1; then
+    local flatpak_index="$HOME/.local/share/flatpak/exports/share/icons/hicolor/index.theme"
+    if [ -e "$flatpak_index" ] && [ ! -w "$flatpak_index" ]; then
+      sudo chown "$(id -u):$(id -g)" "$flatpak_index" || return
+    fi
     flatpak update --noninteractive || return
   fi
 
