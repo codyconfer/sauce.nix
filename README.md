@@ -70,9 +70,9 @@ Use `sauce.nixosModules.odin` instead of `sauce.nixosModules.vanir` for Odin. `m
 
 Both machines enable Intel modesetting, the Intel VA-API media driver, and the oneVPL runtime. The shared module also enables non-free package support. Odin keeps Vanir's Intel KVM module; change it locally if the CPU is AMD. Keep GPU driver overrides and any PRIME bus IDs machine-local.
 
-Odin and Vanir both use `/srv/sync` and `/srv/sync/downloads`. Their authenticated Resilio web UIs on port 9000 are reachable remotely only through Tailscale; use the host's tailnet address instead of its Wi-Fi or LAN address.
+Odin uses `/srv/sync` and `/srv/sync/downloads`. Its authenticated Resilio web UI on port 9000 is reachable remotely only through Tailscale; use the host's tailnet address instead of its Wi-Fi or LAN address.
 
-Before switching, create `/var/lib/sauce/secrets/resilio-webui.env`, owned by root with mode 0600. It must contain `RESILIO_WEBUI_LOGIN` and `RESILIO_WEBUI_PASSWORD_HASH` with a Resilio-compatible hash. The service will not start if the file or either value is missing. Keep these credentials out of Nix.
+Before switching Odin, create `/var/lib/sauce/secrets/resilio-webui.env`, owned by root with mode 0600. It must contain `RESILIO_WEBUI_LOGIN` and `RESILIO_WEBUI_PASSWORD_HASH` with a Resilio-compatible hash. The service will not start if the file or either value is missing. Keep these credentials out of Nix.
 
 Odin's code-server environment file uses the persistent `/var/lib/sauce/secrets/code-server.env`. Provision it with the format and permissions described below, not under `/run/secrets`.
 
@@ -114,7 +114,7 @@ NixOS workstations default to the NixOS Plymouth theme; other roles default to n
 
 Workflow profiles and custom package definitions live in the standalone `flakes/workflows` flake. The root flake re-exports profiles under `sauce.nixosModules.profiles.workflows`; package outputs are available as `workflows.packages.x86_64-linux.<name>` (`balena-etcher`, `bitwarden`, `byod`, `loglit`, and `photogimp`). The standalone `flakes/audio` flake owns the desktop/workstation NixOS audio module, and `flakes/headless` owns the SSH/devbox service implementation; the root module composes these automatically to preserve existing behavior. PhotoGIMP activation is included by the Home Manager photo workflow rather than the shared Home Manager base module.
 
-Add capability profiles only when you need them. Tailscale defaults on for `headless/ssh` and `headless/devbox`. Resilio Sync is opt-in via `sauce.nixosModules.profiles.resilio`. Odin and Vanir already include it and keep their authenticated Web UIs; the profile by itself enables the Web UI.
+Add capability profiles only when you need them. Tailscale defaults on for `headless/ssh` and `headless/devbox`. Resilio Sync is opt-in via `sauce.nixosModules.profiles.resilio`. Odin includes it and keeps its authenticated Web UI; the profile by itself enables the Web UI.
 
 The standalone `flakes/personal` flake exports the personal profile; the root flake re-exports it as `sauce.nixosModules.profiles.personal`. It configures Signal's Flatpak to store its local database key in the keyring with `SIGNAL_PASSWORD_STORE=gnome-libsecret`, using a per-app user override. COSMIC and GNOME on NixOS already enable GNOME Keyring. Other setups need an unlocked Secret Service provider.
 

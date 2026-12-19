@@ -21,7 +21,6 @@ in
     ../flakes/workflows/photo.nix
     ../flakes/workflows/gaming.nix
     ../flakes/personal/default.nix
-    ../flakes/headless/resilio-webui.nix
   ];
 
   # Disk layout, bootloader, and installation state belong in /etc/nixos.
@@ -56,11 +55,6 @@ in
 
   # RustDesk client for connecting to remote desktops such as Odin.
   sauce.extraPackages = [ pkgs.rustdesk ];
-
-  systemd.tmpfiles.rules = [
-    "d /srv/sync 2770 rslsync rslsync -"
-    "d /srv/sync/downloads 2770 rslsync rslsync -"
-  ];
 
   services.fail2ban.enable = true;
   security.auditd.enable = true;
