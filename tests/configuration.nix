@@ -152,7 +152,6 @@ assert lib.all (app: lib.elem app workstation.config.sauce.guiApps) [
   "docker"
   "podman-desktop"
   "ghidra"
-  "jetbrains-toolbox"
   "lmstudio"
 ];
 assert lib.elem pkgs.podman-desktop workstation.config.home.packages;
