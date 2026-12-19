@@ -4,14 +4,9 @@
 }:
 let
   inherit (pkgs) lib;
-  isolatedOutputs =
-    name: path:
-    let
-      source = builtins.path { inherit name path; };
-    in
-    (import "${source}/flake.nix").outputs { };
-  editor = (isolatedOutputs "standalone-editor" ../flakes/editor).homeManagerModules.default;
-  sway = (isolatedOutputs "standalone-sway" ../flakes/sway).homeManagerModules.profile;
+  isolatedOutputs = path: (import (path + "/flake.nix")).outputs { };
+  editor = (isolatedOutputs ../flakes/editor).homeManagerModules.default;
+  sway = (isolatedOutputs ../flakes/sway).homeManagerModules.profile;
   evaluate =
     modules:
     homeManagerConfiguration {
