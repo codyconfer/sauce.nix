@@ -436,8 +436,10 @@ assert lib.all (name: lib.elem name tyr.sauce.tools) [
   "aws"
   "azure-cli"
   "gcloud"
+  "gcx"
   "claude-code"
 ];
+assert lib.elem pkgs.gcx tyr.home-manager.users.tester.home.packages;
 assert lib.all (name: lib.elem name tyr.sauce.guiApps) [
   "codex"
 ];

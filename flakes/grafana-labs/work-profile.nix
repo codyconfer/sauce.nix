@@ -5,6 +5,7 @@
       "aws"
       "azure-cli"
       "gcloud"
+      "gcx"
       "claude-code"
     ];
     guiApps = lib.mkDefault [

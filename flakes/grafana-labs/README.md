@@ -4,8 +4,8 @@ Import this module on authorized **x86_64-linux** Grafana Labs devices. It
 configures Fleet Orbit and Fleet Desktop, plus the Kolide launcher (1Password
 Device Trust) used by the organization's Okta policy. The policy and enrollment
 are managed by IT; the separate Okta Verify/FastPass app is not included. The
-`work-profile` module also selects the AWS, Azure, Google Cloud, and Claude
-Code tools; Codex; and Zoom for Grafana Labs workstations.
+`work-profile` module also selects the AWS, Azure, Google Cloud, Grafana (`gcx`),
+and Claude Code tools; Codex; and Zoom for Grafana Labs workstations.
 
 The .sauce Tyr module already imports it. To use it in a different NixOS flake,
 add an input and import the module alongside your host's existing modules:
