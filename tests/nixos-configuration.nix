@@ -288,38 +288,31 @@ assert odin.networking.hostName == "odin";
 assert odin.sauce.machineRole == "workstation";
 assert
   odin.sauce.system.devbox.codeServerEnvironmentFile == "/var/lib/sauce/secrets/code-server.env";
-assert workstation.services.resilio.enable;
-assert workstation.services.resilio.enableWebUI;
+assert !workstation.services.resilio.enable;
+assert !(workstation.systemd.services ? resilio);
 assert odin.services.resilio.enable;
 assert odin.services.resilio.enableWebUI;
-assert odin.services.resilio.httpListenAddr == workstation.services.resilio.httpListenAddr;
-assert odin.services.resilio.httpListenPort == workstation.services.resilio.httpListenPort;
+assert odin.services.resilio.httpListenAddr == "0.0.0.0";
+assert odin.services.resilio.httpListenPort == 9000;
 assert
   odin.systemd.services.resilio.serviceConfig.EnvironmentFile
-  == workstation.systemd.services.resilio.serviceConfig.EnvironmentFile;
+  == "/var/lib/sauce/secrets/resilio-webui.env";
 assert
-  odin.systemd.services.resilio.serviceConfig.ExecStart
-  == workstation.systemd.services.resilio.serviceConfig.ExecStart;
-assert lib.all
-  (
-    host:
-    let
-      webPort = {
-        port = 9000;
-        protocol = "tcp";
-      };
-      zones = host.services.firewalld.zones;
-    in
-    lib.elem webPort zones.tailscale.ports
-    && !(zones ? resilio-lan)
-    && lib.all (zone: !(lib.elem webPort zone.ports)) (
-      lib.attrValues (removeAttrs zones [ "tailscale" ])
-    )
+  let
+    webPort = {
+      port = 9000;
+      protocol = "tcp";
+    };
+    zones = odin.services.firewalld.zones;
+  in
+  lib.elem webPort zones.tailscale.ports
+  && !(zones ? resilio-lan)
+  && lib.all (zone: !(lib.elem webPort zone.ports)) (
+    lib.attrValues (removeAttrs zones [ "tailscale" ])
   )
-  [
-    odin
-    workstation
-  ];
+  && lib.all (zone: !(lib.elem webPort zone.ports)) (
+    lib.attrValues workstation.services.firewalld.zones
+  );
 assert lib.all (rule: lib.elem rule odin.systemd.tmpfiles.rules) [
   "d /srv/sync 2770 rslsync rslsync -"
   "d /srv/sync/downloads 2770 rslsync rslsync -"
