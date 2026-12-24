@@ -170,6 +170,8 @@ assert workstation.security.rtkit.enable;
 assert lib.all (module: lib.elem module workstation.boot.kernelModules) [
   "snd-seq"
   "snd-rawmidi"
+  "snd_hda_intel"
+  "snd_hda_codec_hdmi"
 ];
 assert
   workstation.services.pipewire.wireplumber.extraConfig."51-sauce-audio"."wireplumber.settings"."bluetooth.autoswitch-to-headset-profile";

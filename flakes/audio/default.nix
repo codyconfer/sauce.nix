@@ -23,6 +23,9 @@ in
         boot.kernelModules = [
           "snd-seq"
           "snd-rawmidi"
+          # Load HDA audio and HDMI/DisplayPort audio codecs on workstations.
+          "snd_hda_intel"
+          "snd_hda_codec_hdmi"
         ];
         environment.systemPackages = with pkgs; [
           alsa-utils
