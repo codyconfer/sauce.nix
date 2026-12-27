@@ -38,9 +38,6 @@ in
     plymouthScale = 2;
   };
 
-  # RustDesk client for connecting to remote desktops such as Odin.
-  sauce.extraPackages = [ pkgs.rustdesk ];
-
   services.fail2ban.enable = true;
   security.auditd.enable = true;
 }
