@@ -3,7 +3,7 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-25.11";
+    nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-26.05";
     audio.url = "path:./flakes/audio";
     cosmic = {
       url = "path:./flakes/cosmic";
@@ -27,7 +27,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     lanzaboote = {
-      url = "github:nix-community/lanzaboote/v0.4.2";
+      url = "github:nix-community/lanzaboote/v1.2.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
@@ -195,7 +195,6 @@
           workstationDefaults = {
             sauce = {
               enable = true;
-              machineRole = "workstation";
               desktopEnvironments = nixpkgs.lib.mkDefault [ "sway" ];
             };
           };
@@ -276,7 +275,6 @@
               ./flakes/cosmic/profile.nix
               gnome.homeManagerModules.profile
             ]).activationPackage;
-          remote-vnc = (home headless.homeManagerModules.remote-vnc).activationPackage;
           gnome = (workstation [ gnome.homeManagerModules.profile ]).activationPackage;
           configuration = import ./tests/configuration.nix {
             inherit pkgs;

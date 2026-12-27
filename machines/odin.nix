@@ -36,7 +36,7 @@ in
   virtualisation.oci-containers = {
     backend = "docker";
     containers.strata = {
-      image = "ghcr.io/niko1221/strata:0.2.29-cuda13@sha256:a6a07436053436eda13ee8b6905b149ba6e466eb68a8a3180ee4f3238198cb8e";
+      image = "ghcr.io/niko1221/strata:0.2.44-cuda13@sha256:c6a2b2c6eb7f17d853a7995134919591e33f4783f224986b9dd2ad866462cc47";
       ports = [ "127.0.0.1:8792:8080" ];
       devices = [ "nvidia.com/gpu=all" ];
       volumes = [ "strata-data:/data" ];
