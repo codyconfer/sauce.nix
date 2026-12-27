@@ -88,6 +88,31 @@ Tyr does not enable the `headless/ssh`, `resilio`, or `workflows/gaming` profile
 
 Adjust the hardware selections locally if Tyr differs from this baseline. As with Vanir, keep storage, bootloader, account authentication, and installed state versions local.
 
+### Yggdrasil guest profiles
+
+The named NixOS modules below match the guest inventory in [`.yggdrasil`](https://github.com/codyconfer/.yggdrasil/tree/73f651b703286b8b2fced7ea92ea905c4ca784d0). The IDs are checked-in examples, not a query of a running Proxmox host.
+
+| Profile (`sauce.nixosModules.<name>`) | Guest | NixOS role |
+| --- | --- | --- |
+| `bifrost` | QEMU VM 100 | QEMU guest agent, Tailscale, code-server on TCP 8080, dev toolchains |
+| `helheim` | LXC 200 | k3s server, with Traefik and ServiceLB disabled for the external ingress and MetalLB setup |
+| `ratatoskr-1` | LXC 201 | k3s agent; media and GPU devices are attached by Proxmox |
+| `ratatoskr-2` | LXC 202 | k3s agent |
+| `thor` | LXC 310 | Resilio Sync, authenticated web UI on TCP 8888, Tailscale; requires `/srv/media` to be mounted |
+| `heimdall` | LXC 320 | nginx reverse-proxy base and Tailscale; routes, TLS, DNS and tunnel config are local |
+
+In the machine-local flake above, replace the Sauce base module, the headless profile and the inline `sauce.system` settings with the named guest module. These profiles don't enable the Sauce desktop or Home Manager. Keep the guest's `system.stateVersion`, login keys, and firewall rules local. For Bifrost, keep the generated hardware, disks, bootloader and network configuration. For the LXCs, let Proxmox set IPs and gateways; use the same guest name in Proxmox and NixOS. From a local `nixosConfigurations.<name>` that imports an LXC profile, build a new container template with `nix build .#nixosConfigurations.<name>.config.system.build.tarball`. Don't import a VM's hardware configuration into an LXC.
+
+Before activation:
+
+- **Bifrost:** Install the login SSH key before opening SSH. For code-server, create `/var/lib/sauce/secrets/bifrost-code-server.env` (root-owned, mode `0600`) with `HASHED_PASSWORD` set to a code-server-compatible Argon2 hash. Allow TCP 8080 only from trusted sources such as Heimdall; the profile doesn't open it.
+- **k3s:** Set `services.k3s.serverAddr` on each agent to Helheim's stable `https://…:6443` endpoint. Put the cluster's agent join token in `/var/lib/sauce/secrets/k3s-agent-token` (root-owned, mode `0600`) on each agent. Match the existing cluster's k3s version and network policy before joining. Keep Proxmox container privileges, nesting, and required host kernel support in Proxmox; the profiles don't change those settings. Reattach the Helheim data volumes and the read-only `/srv/media` mounts on Helheim and Ratatoskr-1 before restoring workloads; Ratatoskr-1 also needs its render devices. Kubernetes app manifests and observability remain separate from these profiles.
+- **Thor:** Reattach `/srv/media` read-write and restore the Resilio identity and license from its persisted state before starting the daemon. Verify that the NixOS `rslsync` UID/GID has access to `/srv/media/sync`; preserve read-only access for the k3s consumers. Set `RESILIO_WEBUI_LOGIN` and `RESILIO_WEBUI_PASSWORD_HASH` in `/var/lib/sauce/secrets/resilio-webui.env` (root-owned, mode `0600`). Restrict TCP 8888 and the TCP/UDP peer port 55555 to the sources that need them.
+- **Heimdall:** Define `services.nginx.virtualHosts` locally using the upstream `proxy.conf.example` route inventory. Supply runtime TLS certs/keys and open ingress only after reviewing the routes. Configure split-horizon DNS, ACME renewal and any Cloudflare Tunnel/Access policies separately; importing the module doesn't publish anything.
+- **Tailscale:** Enroll Bifrost, Thor and Heimdall separately. Pass `/dev/net/tun` into the LXCs from Proxmox if using kernel-mode Tailscale.
+
+The existing Debian and Alpine guests cannot switch to these profiles in place. Build first, then test a separate NixOS VM or LXC with a different identity and without production writable mounts. Confirm console access, networking, storage and service health before moving workloads. No Proxmox provisioning scripts are changed by these modules.
+
 ## Home Manager
 
 Standalone Home Manager users can import `sauce.homeManagerModules.default` and compatible profiles in their own Home Manager flake. For Sway, use `sauce.homeManagerModules.profiles.sway`, not `sauce.nixosModules.profiles.sway`, and enable Sauce with `sauce.enable = true`. Set `home.username`, `home.homeDirectory`, and `home.stateVersion` locally. Back up any conflicting files before activation. Standalone Home Manager manages user files and packages; system services and hardware remain the host OS's responsibility.

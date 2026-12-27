@@ -147,6 +147,12 @@
           ./machines/tyr.nix
         ];
       };
+      nixosModules.bifrost = ./machines/bifrost.nix;
+      nixosModules.helheim = ./machines/helheim.nix;
+      nixosModules.ratatoskr-1 = ./machines/ratatoskr-1.nix;
+      nixosModules.ratatoskr-2 = ./machines/ratatoskr-2.nix;
+      nixosModules.thor = ./machines/thor.nix;
+      nixosModules.heimdall = ./machines/heimdall.nix;
       homeManagerModules.default = {
         imports = [ ./modules/home.nix ];
         nixpkgs.overlays = overlays;
@@ -253,6 +259,11 @@
               self.nixosModules.profiles.sway
               self.nixosModules.profiles.desktops.sway
             ];
+          };
+          yggdrasil-profiles = import ./tests/yggdrasil-profiles.nix {
+            inherit pkgs;
+            inherit (nixpkgs.lib) nixosSystem;
+            inherit (self) nixosModules;
           };
           nixos-smoke = import ./tests/nixos-smoke.nix {
             inherit pkgs;
