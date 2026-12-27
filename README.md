@@ -1,4 +1,4 @@
-[![verify-pr](https://github.com/codyconfer/sauce.nix/actions/workflows/verify-pr.yml/badge.svg)](https://github.com/codyconfer/sauce.nix/actions/workflows/verify-pr.yml)
+[![ci](https://github.com/codyconfer/sauce.nix/actions/workflows/ci.yml/badge.svg)](https://github.com/codyconfer/sauce.nix/actions/workflows/ci.yml)
 
 # .sauce Nix configuration
 
