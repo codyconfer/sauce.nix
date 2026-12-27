@@ -11,8 +11,8 @@ let
   nvmSource = pkgs.fetchFromGitHub {
     owner = "nvm-sh";
     repo = "nvm";
-    rev = "v0.41.0";
-    hash = "sha256-0yZneYYb5VXTr2Cm9zFK2H2/zjYs9t0CdLeltDY26gI=";
+    rev = "v0.42.0";
+    hash = "sha256-o6X7YsIlm82Mi29XMp3I48RrK2FhWXRO1qP/n7fiLx4=";
   };
   nvmInit = lib.optionalString (has "nvm") ''
     export NVM_DIR="$HOME/.nvm"

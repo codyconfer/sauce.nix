@@ -3,7 +3,7 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-25.11";
+    nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-26.05";
     audio.url = "path:./flakes/audio";
     cosmic = {
       url = "path:./flakes/cosmic";
@@ -27,7 +27,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     lanzaboote = {
-      url = "github:nix-community/lanzaboote/v0.4.2";
+      url = "github:nix-community/lanzaboote/v1.2.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
@@ -142,11 +142,18 @@
           workflows.nixosModules.video
           workflows.nixosModules.music
           workflows.nixosModules.photo
+          grafana-labs.nixosModules.default
           grafana-labs.nixosModules.work-profile
           grafana-labs.nixosModules.plymouth-theme
           ./machines/tyr.nix
         ];
       };
+      nixosModules.bifrost = ./machines/bifrost.nix;
+      nixosModules.helheim = ./machines/helheim.nix;
+      nixosModules.ratatoskr-1 = ./machines/ratatoskr-1.nix;
+      nixosModules.ratatoskr-2 = ./machines/ratatoskr-2.nix;
+      nixosModules.thor = ./machines/thor.nix;
+      nixosModules.heimdall = ./machines/heimdall.nix;
       homeManagerModules.default = {
         imports = [ ./modules/home.nix ];
         nixpkgs.overlays = overlays;
@@ -189,7 +196,6 @@
           workstationDefaults = {
             sauce = {
               enable = true;
-              machineRole = "workstation";
               desktopEnvironments = nixpkgs.lib.mkDefault [ "sway" ];
             };
           };
@@ -248,11 +254,18 @@
           };
           nixos-configuration = import ./tests/nixos-configuration.nix {
             inherit pkgs mkSystem;
+            vanirModule = self.nixosModules.vanir;
+            odinModule = self.nixosModules.odin;
             tyrModule = self.nixosModules.tyr;
             swayProfiles = [
               self.nixosModules.profiles.sway
               self.nixosModules.profiles.desktops.sway
             ];
+          };
+          yggdrasil-profiles = import ./tests/yggdrasil-profiles.nix {
+            inherit pkgs;
+            inherit (nixpkgs.lib) nixosSystem;
+            inherit (self) nixosModules;
           };
           nixos-smoke = import ./tests/nixos-smoke.nix {
             inherit pkgs;
@@ -265,7 +278,6 @@
               ./flakes/cosmic/profile.nix
               gnome.homeManagerModules.profile
             ]).activationPackage;
-          remote-vnc = (home headless.homeManagerModules.remote-vnc).activationPackage;
           gnome = (workstation [ gnome.homeManagerModules.profile ]).activationPackage;
           configuration = import ./tests/configuration.nix {
             inherit pkgs;

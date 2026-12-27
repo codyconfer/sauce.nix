@@ -5,6 +5,7 @@
 }:
 {
   sauce = {
+    machineRole = lib.mkDefault "workstation";
     tools = lib.mkDefault [
       "bitwarden-cli"
     ];

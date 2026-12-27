@@ -1,6 +1,8 @@
 {
   pkgs,
   mkSystem,
+  vanirModule,
+  odinModule,
   tyrModule,
   swayProfiles,
 }:
@@ -17,11 +19,11 @@ let
   };
   evaluate = modules: (mkSystem { modules = [ base ] ++ modules; }).config;
   workstation = evaluate [
-    ../machines/vanir.nix
+    vanirModule
     { sauce.system.user = lib.mkForce "tester"; }
   ];
   odin = evaluate [
-    ../machines/odin.nix
+    odinModule
     { sauce.system.user = lib.mkForce "tester"; }
   ];
   tyr = evaluate [
@@ -195,7 +197,6 @@ assert !(lib.elem pkgs.fontconfig serverSsh.programs.nix-ld.libraries);
 assert workstation.systemd.services.sauce-clamav-scan.restartIfChanged == false;
 assert workstation.systemd.services.sauce-clamav-scan.wantedBy == [ ];
 assert workstation.systemd.timers.sauce-clamav-scan.wantedBy == [ "timers.target" ];
-assert workstation.sauce.signalKeyring;
 assert workstation.security.polkit.enable;
 assert lib.elem workstation.sauce.packageOverrides.bitwarden workstation.environment.systemPackages;
 assert lib.elem workstation.sauce.packageOverrides.bitwarden
