@@ -8,6 +8,7 @@
       hypervisor = ./hypervisor.nix;
       ssh = ./ssh.nix;
       resilio = ./resilio.nix;
+      resilio-webui = ./resilio-webui.nix;
       remote-access = ./remote-access.nix;
     };
     homeManagerModules = {

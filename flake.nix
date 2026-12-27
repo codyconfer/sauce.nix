@@ -142,6 +142,7 @@
           workflows.nixosModules.video
           workflows.nixosModules.music
           workflows.nixosModules.photo
+          grafana-labs.nixosModules.default
           grafana-labs.nixosModules.work-profile
           grafana-labs.nixosModules.plymouth-theme
           ./machines/tyr.nix
@@ -253,6 +254,8 @@
           };
           nixos-configuration = import ./tests/nixos-configuration.nix {
             inherit pkgs mkSystem;
+            vanirModule = self.nixosModules.vanir;
+            odinModule = self.nixosModules.odin;
             tyrModule = self.nixosModules.tyr;
             swayProfiles = [
               self.nixosModules.profiles.sway

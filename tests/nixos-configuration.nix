@@ -1,6 +1,8 @@
 {
   pkgs,
   mkSystem,
+  vanirModule,
+  odinModule,
   tyrModule,
   swayProfiles,
 }:
@@ -17,11 +19,11 @@ let
   };
   evaluate = modules: (mkSystem { modules = [ base ] ++ modules; }).config;
   workstation = evaluate [
-    ../machines/vanir.nix
+    vanirModule
     { sauce.system.user = lib.mkForce "tester"; }
   ];
   odin = evaluate [
-    ../machines/odin.nix
+    odinModule
     { sauce.system.user = lib.mkForce "tester"; }
   ];
   tyr = evaluate [
