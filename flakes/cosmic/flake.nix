@@ -6,6 +6,8 @@
   outputs =
     { nixpkgs, ... }:
     {
+      nixosModules.profile = ./profile.nix;
+
       packages =
         nixpkgs.lib.genAttrs
           [

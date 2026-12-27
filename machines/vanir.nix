@@ -8,21 +8,6 @@ let
   sshKeys = import ./ssh-keys.nix;
 in
 {
-  imports = [
-    ../flakes/sway/profile.nix
-    ../flakes/sway/nixos.nix
-    ../flakes/cosmic/profile.nix
-    ../flakes/headless/ssh.nix
-    ../flakes/workflows/default.nix
-    ../flakes/workflows/dev.nix
-    ../flakes/workflows/radio.nix
-    ../flakes/workflows/video.nix
-    ../flakes/workflows/music.nix
-    ../flakes/workflows/photo.nix
-    ../flakes/workflows/gaming.nix
-    ../flakes/personal/default.nix
-  ];
-
   # Disk layout, bootloader, and installation state belong in /etc/nixos.
   networking.hostName = lib.mkForce "vanir";
   sauce.enable = true;

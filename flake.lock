@@ -11,6 +11,22 @@
       },
       "parent": []
     },
+    "cosmic": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "path": "./flakes/cosmic",
+        "type": "path"
+      },
+      "original": {
+        "path": "./flakes/cosmic",
+        "type": "path"
+      },
+      "parent": []
+    },
     "crane": {
       "locked": {
         "lastModified": 1731098351,
@@ -308,6 +324,7 @@
     "root": {
       "inputs": {
         "audio": "audio",
+        "cosmic": "cosmic",
         "gnome": "gnome",
         "grafana-labs": "grafana-labs",
         "headless": "headless",

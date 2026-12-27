@@ -5,6 +5,10 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-25.11";
     audio.url = "path:./flakes/audio";
+    cosmic = {
+      url = "path:./flakes/cosmic";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     grafana-labs = {
       url = "path:./flakes/grafana-labs";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -34,6 +38,7 @@
       nixpkgs,
       nixpkgs-stable,
       audio,
+      cosmic,
       grafana-labs,
       gnome,
       kde,
@@ -92,12 +97,36 @@
       nixosModules.vanir = {
         imports = [
           self.nixosModules.default
+          sway.nixosModules.profile
+          cosmic.nixosModules.profile
+          headless.nixosModules.ssh
+          workflows.nixosModules.default
+          workflows.nixosModules.dev
+          workflows.nixosModules.radio
+          workflows.nixosModules.video
+          workflows.nixosModules.music
+          workflows.nixosModules.photo
+          workflows.nixosModules.gaming
+          personal.nixosModules.default
           ./machines/vanir.nix
         ];
       };
       nixosModules.odin = {
         imports = [
           self.nixosModules.default
+          sway.nixosModules.profile
+          cosmic.nixosModules.profile
+          headless.nixosModules.devbox
+          headless.nixosModules.ssh
+          headless.nixosModules.resilio-webui
+          workflows.nixosModules.default
+          workflows.nixosModules.dev
+          workflows.nixosModules.radio
+          workflows.nixosModules.video
+          workflows.nixosModules.music
+          workflows.nixosModules.photo
+          workflows.nixosModules.gaming
+          personal.nixosModules.default
           ./machines/odin.nix
         ];
       };
@@ -105,8 +134,17 @@
       nixosModules.tyr = {
         imports = [
           self.nixosModules.default
+          sway.nixosModules.profile
+          cosmic.nixosModules.profile
+          workflows.nixosModules.default
+          workflows.nixosModules.dev
+          workflows.nixosModules.radio
+          workflows.nixosModules.video
+          workflows.nixosModules.music
+          workflows.nixosModules.photo
+          grafana-labs.nixosModules.work-profile
+          grafana-labs.nixosModules.plymouth-theme
           ./machines/tyr.nix
-          self.nixosModules.grafana-labs
         ];
       };
       homeManagerModules.default = {
