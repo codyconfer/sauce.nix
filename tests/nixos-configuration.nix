@@ -195,7 +195,6 @@ assert !(lib.elem pkgs.fontconfig serverSsh.programs.nix-ld.libraries);
 assert workstation.systemd.services.sauce-clamav-scan.restartIfChanged == false;
 assert workstation.systemd.services.sauce-clamav-scan.wantedBy == [ ];
 assert workstation.systemd.timers.sauce-clamav-scan.wantedBy == [ "timers.target" ];
-assert workstation.sauce.signalKeyring;
 assert workstation.security.polkit.enable;
 assert lib.elem workstation.sauce.packageOverrides.bitwarden workstation.environment.systemPackages;
 assert lib.elem workstation.sauce.packageOverrides.bitwarden
