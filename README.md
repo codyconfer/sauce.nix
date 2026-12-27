@@ -1,3 +1,5 @@
+[![verify-pr](https://github.com/codyconfer/sauce.nix/actions/workflows/verify-pr.yml/badge.svg)](https://github.com/codyconfer/sauce.nix/actions/workflows/verify-pr.yml)
+
 # .sauce Nix configuration
 
 This repository describes a Linux setup managed with NixOS and Home Manager. It does not install Nix, repartition disks, or switch the running system on its own. Use Nix 2.26 or newer for the root flake's relative flake inputs.
