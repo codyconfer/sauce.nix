@@ -14,6 +14,7 @@ in
       loglit = lib.mkDefault (pkgs.callPackage ../flakes/workflows/packages/loglit.nix { });
       byod = lib.mkDefault (pkgs.callPackage ../flakes/workflows/packages/byod.nix { });
       balena-etcher = lib.mkDefault (pkgs.callPackage ../flakes/workflows/packages/balena-etcher.nix { });
+      m-flasher = lib.mkDefault (pkgs.callPackage ../flakes/m-flasher/default.nix { });
     };
   };
 }

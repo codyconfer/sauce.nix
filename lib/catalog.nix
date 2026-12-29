@@ -51,6 +51,7 @@
     podman-desktop = [ "podman-desktop" ];
     ghidra = [ "ghidra" ];
     lmstudio = [ "lmstudio" ];
+    m-flasher = null;
     obsidian = [ "obsidian" ];
     typora = [ "typora" ];
     libreoffice = [ "libreoffice" ];

@@ -20,7 +20,12 @@ in
   time.timeZone = "America/Denver";
   i18n.defaultLocale = "en_US.UTF-8";
 
-  boot.kernelModules = [ "kvm-intel" ];
+  boot.kernelModules = [
+    "kvm-intel"
+    "sg"
+  ];
+  sauce.guiApps = lib.mkDefault [ "m-flasher" ];
+  services.udev.packages = [ config.sauce.packageOverrides.m-flasher ];
   hardware.bluetooth.enable = true;
   services.xserver.videoDrivers = [ "modesetting" ];
   hardware.graphics.extraPackages = with pkgs; [
