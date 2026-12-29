@@ -1,4 +1,5 @@
 [![ci](https://github.com/codyconfer/sauce.nix/actions/workflows/ci.yml/badge.svg)](https://github.com/codyconfer/sauce.nix/actions/workflows/ci.yml)
+[![cd](https://github.com/codyconfer/sauce.nix/actions/workflows/cd.yml/badge.svg)](https://github.com/codyconfer/sauce.nix/actions/workflows/cd.yml)
 
 # .sauce Nix configuration
 
