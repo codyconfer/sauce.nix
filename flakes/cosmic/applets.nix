@@ -8,7 +8,6 @@ in
     cosmic-ext-applet-workspace-icons
     cosmic-ext-applet-eyedropper
     cosmic-ext-applet-privacy-indicator
-    kdeconnect
     caffeine-applet
     clipboard-manager
     cosmic-ext-applet-world-clock
