@@ -89,7 +89,7 @@ assert !(server.config.dconf.settings."org/gnome/desktop/wm/preferences" ? butto
 assert !server.config.gtk.enable;
 assert !(builtins.hasAttr "gtk-3.0/settings.ini" server.config.xdg.configFile);
 assert !(builtins.hasAttr "gtk-4.0/settings.ini" server.config.xdg.configFile);
-assert builtins.length cosmicPackages == 11;
+assert builtins.length cosmicPackages == 10;
 assert lib.all (package: lib.elem package workstation.config.home.packages) cosmicPackages;
 assert lib.all (package: !(lib.elem package server.config.home.packages)) cosmicPackages;
 assert !(builtins.hasAttr "cosmic" workstation.config.xdg.configFile);
