@@ -6,7 +6,6 @@
   makeWrapper,
   libxkbcommon,
   wayland,
-  xkeyboardconfig,
   libGL,
   libx11,
   libxcursor,
@@ -55,8 +54,12 @@ rustPlatform.buildRustPackage {
 
   postFixup = ''
     wrapProgram "$out/bin/m-flasher" \
-      --prefix LD_LIBRARY_PATH : "${lib.makeLibraryPath [ wayland ]}" \
-      --set XKB_CONFIG_ROOT "${xkeyboardconfig}/share/X11/xkb"
+      --prefix LD_LIBRARY_PATH : "${
+        lib.makeLibraryPath [
+          wayland
+          libxkbcommon
+        ]
+      }"
   '';
 
   meta = {
