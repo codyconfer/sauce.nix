@@ -113,30 +113,6 @@ in
       install -Dm644 resources/icons/hicolor/scalable/apps/coffee-symbolic.svg "$out/share/icons/hicolor/scalable/apps/com.github.codevardhan.caffeine-applet.svg"
     '';
   };
-  kdeconnect = mkApp "kdeconnect" {
-    pname = "cosmic-ext-connect-applet";
-    cargoBuildFlags = [
-      "-p"
-      "cosmic-ext-connect-applet"
-    ];
-    cargoTestFlags = [
-      "-p"
-      "cosmic-ext-connect-applet"
-    ];
-    buildInputs = [
-      pkgs.openssl
-      pkgs.fontconfig
-      pkgs.dbus
-      pkgs.sqlite
-      pkgs.aws-lc
-      pkgs.libpulseaudio
-    ];
-    postInstall = ''
-      install -Dm644 resources/io.github.hepp3n.kdeconnect.desktop "$out/share/applications/io.github.hepp3n.kdeconnect.desktop"
-      install -Dm644 resources/io.github.hepp3n.kdeconnect.metainfo.xml "$out/share/metainfo/io.github.hepp3n.kdeconnect.metainfo.xml"
-      install -Dm644 resources/io.github.hepp3n.kdeconnect.svg "$out/share/icons/hicolor/scalable/apps/io.github.hepp3n.kdeconnect.svg"
-    '';
-  };
   cosmic-ext-applet-privacy-indicator = mkApp "cosmic-ext-applet-privacy-indicator" {
     buildInputs = [
       pkgs.openssl
