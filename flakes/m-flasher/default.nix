@@ -58,6 +58,7 @@ rustPlatform.buildRustPackage {
         lib.makeLibraryPath [
           wayland
           libxkbcommon
+          libGL
         ]
       }"
   '';
