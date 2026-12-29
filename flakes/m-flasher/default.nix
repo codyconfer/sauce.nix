@@ -3,6 +3,7 @@
   rustPlatform,
   fetchFromGitHub,
   pkg-config,
+  makeWrapper,
   libxkbcommon,
   wayland,
   libGL,
@@ -24,7 +25,10 @@ rustPlatform.buildRustPackage {
 
   cargoHash = "sha256-1s80ZGietzHDv+NrQdSdYPzg9QWETyeoVwDHcvuLtlk=";
 
-  nativeBuildInputs = [ pkg-config ];
+  nativeBuildInputs = [
+    pkg-config
+    makeWrapper
+  ];
   buildInputs = [
     libxkbcommon
     wayland
@@ -46,6 +50,11 @@ rustPlatform.buildRustPackage {
       "$out/share/man/man1/m-flasher.1"
     install -Dm644 linux/package/io.github.jvitkauskas.m-flasher.metainfo.xml \
       "$out/share/metainfo/io.github.jvitkauskas.m-flasher.metainfo.xml"
+  '';
+
+  postFixup = ''
+    wrapProgram "$out/bin/m-flasher" \
+      --prefix LD_LIBRARY_PATH : "${lib.makeLibraryPath [ wayland ]}"
   '';
 
   meta = {
