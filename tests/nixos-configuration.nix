@@ -288,6 +288,12 @@ assert lib.all (name: lib.elem name workstation.sauce.flatpaks) [
 assert workstation.programs.steam.enable;
 assert odin.programs.steam.enable;
 assert odin.networking.hostName == "odin";
+assert lib.elem "m-flasher" (map lib.getName workstation.home-manager.users.tester.home.packages);
+assert lib.elem "m-flasher" (map lib.getName odin.home-manager.users.tester.home.packages);
+assert lib.elem "sg" workstation.boot.kernelModules;
+assert lib.elem "sg" odin.boot.kernelModules;
+assert lib.elem "m-flasher" (map lib.getName workstation.services.udev.packages);
+assert lib.elem "m-flasher" (map lib.getName odin.services.udev.packages);
 assert odin.sauce.machineRole == "workstation";
 assert
   odin.sauce.system.devbox.codeServerEnvironmentFile == "/var/lib/sauce/secrets/code-server.env";
