@@ -1,7 +1,5 @@
 { lib, ... }:
 {
-  programs.gamemode.enable = true;
-
   sauce = {
     emulators = lib.mkDefault [
       "steam"
